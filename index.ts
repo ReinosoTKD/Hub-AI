@@ -1,6 +1,10 @@
 
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
+let cachedGeminiKey: string | null = null;
+let cachedGeminiKeyAt = 0;
+const GEMINI_KEY_CACHE_MS = 5 * 60 * 1000;
+
 const corsHeaders = {
   "Access-Control-Allow-Origin": "https://reinosotkd.github.io",
   "Access-Control-Allow-Headers": "authorization, apikey, content-type",
@@ -73,104 +77,118 @@ Deno.serve(async (req: Request) => {
       }, 500);
     }
 
-    // Recuperar API Key desde Supabase Vault
-    const vaultResponse = await fetch(
-      `${supabaseUrl}/rest/v1/rpc/ai_hub_get_gemini_key`,
-      {
-        method: "POST",
-        headers: {
-          apikey: supabaseSecretKey,
-          "Content-Type": "application/json",
-        },
-        body: "{}",
-      },
-    );
+    // Reutilizar la clave de Vault durante 5 minutos en instancias calientes.
+    // La clave nunca sale de esta función ni se envía al navegador.
+    let geminiKey = cachedGeminiKey;
+    if (!geminiKey || Date.now() - cachedGeminiKeyAt > GEMINI_KEY_CACHE_MS) {
+      const vaultController = new AbortController();
+      const vaultTimeout = setTimeout(() => vaultController.abort(), 5000);
+      let vaultResponse: Response;
+      try {
+        vaultResponse = await fetch(
+          `${supabaseUrl}/rest/v1/rpc/ai_hub_get_gemini_key`,
+          {
+            method: "POST",
+            headers: {
+              apikey: supabaseSecretKey,
+              "Content-Type": "application/json",
+            },
+            body: "{}",
+            signal: vaultController.signal,
+          },
+        );
+      } catch {
+        console.error("Vault request failed or timed out");
+        return json({ success: false, error: "No se pudo recuperar la credencial" }, 503);
+      } finally {
+        clearTimeout(vaultTimeout);
+      }
 
-    if (!vaultResponse.ok) {
-      console.error("Vault HTTP:", vaultResponse.status);
+      if (!vaultResponse.ok) {
+        console.error("Vault HTTP:", vaultResponse.status);
+        return json({ success: false, error: "No se pudo recuperar la credencial" }, 503);
+      }
 
-      return json({
-        success: false,
-        error: "No se pudo recuperar la credencial",
-      }, 500);
+      const vaultValue = await vaultResponse.json();
+      if (typeof vaultValue !== "string" || !vaultValue) {
+        return json({ success: false, error: "Credencial de Gemini no configurada" }, 500);
+      }
+      geminiKey = vaultValue;
+      cachedGeminiKey = vaultValue;
+      cachedGeminiKeyAt = Date.now();
     }
 
-    const geminiKey = await vaultResponse.json();
-
-    if (typeof geminiKey !== "string" || !geminiKey) {
-      return json({
-        success: false,
-        error: "Credencial de Gemini no configurada",
-      }, 500);
-    }
-
-    // Modelos estables verificados en la documentación oficial de Gemini.
-    // Reintentos breves para fallos transitorios y fallback a Flash-Lite.
-    const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
-    const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+    // Flash-Lite es el modelo principal para minimizar latencia.
+    // Solo se hace un intento por modelo; no encadenamos reintentos lentos.
+    const models = [
+      { name: "gemini-3.5-flash-lite", thinkingLevel: "MINIMAL" },
+      { name: "gemini-3.8-flash", thinkingLevel: "LOW" },
+    ];
+    const startedAt = Date.now();
     let successfulResult: any = null;
     let selectedModel = "";
     let lastProviderStatus = 0;
 
     for (const model of models) {
-      for (let attempt = 0; attempt < 2; attempt++) {
-        let providerResponse: Response;
+      const controller = new AbortController();
+      const timeout = setTimeout(() => controller.abort(), 12000);
+      let providerResponse: Response;
 
-        try {
-          providerResponse = await fetch(
-            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
-            {
-              method: "POST",
-              headers: {
-                "Content-Type": "application/json",
-                "x-goog-api-key": geminiKey,
-              },
-              body: JSON.stringify({
-                contents: [
-                  {
-                    role: "user",
-                    parts: [{ text: message.trim() }],
-                  },
-                ],
-              }),
+      try {
+        providerResponse = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/${model.name}:generateContent`,
+          {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "x-goog-api-key": geminiKey,
             },
-          );
-        } catch (networkError) {
-          console.error("Gemini network error:", model, attempt + 1);
-          lastProviderStatus = 0;
-          if (attempt === 0) {
-            await new Promise((resolve) => setTimeout(resolve, 500));
-            continue;
-          }
-          break;
-        }
+            body: JSON.stringify({
+              contents: [
+                {
+                  role: "user",
+                  parts: [{ text: message.trim() }],
+                },
+              ],
+              generationConfig: {
+                thinkingConfig: {
+                  thinkingLevel: model.thinkingLevel,
+                },
+                maxOutputTokens: 1024,
+              },
+            }),
+            signal: controller.signal,
+          },
+        );
+      } catch {
+        console.error("Gemini request timed out or network failed:", model.name);
+        lastProviderStatus = 504;
+        clearTimeout(timeout);
+        // El fallback se intenta inmediatamente, sin pausa ni segundo retry.
+        continue;
+      }
+      clearTimeout(timeout);
 
-        if (providerResponse.ok) {
-          successfulResult = await providerResponse.json();
-          selectedModel = model;
-          break;
-        }
-
-        lastProviderStatus = providerResponse.status;
-        console.error("Gemini API error:", model, providerResponse.status);
-
-        if (!retryableStatuses.has(providerResponse.status)) {
-          // Los errores permanentes no se repiten ni se ocultan con fallback.
-          break;
-        }
-
-        if (attempt === 0) {
-          await new Promise((resolve) => setTimeout(resolve, 700));
-        }
+      if (providerResponse.ok) {
+        successfulResult = await providerResponse.json();
+        selectedModel = model.name;
+        break;
       }
 
-      if (successfulResult) break;
+      lastProviderStatus = providerResponse.status;
+      console.error("Gemini API error:", model.name, providerResponse.status);
+
+      // Fallback solo para saturación, límites o fallos temporales del proveedor.
+      if (![408, 429, 500, 502, 503, 504].includes(providerResponse.status)) {
+        break;
+      }
     }
 
     if (!successfulResult) {
+      console.error("AI HUB provider attempts exhausted in ms:", Date.now() - startedAt);
       return json({
         success: false,
-        error: "Google Gemini no está disponible temporalmente. Inténtalo de nuevo.",
+        error: "El servicio de IA está tardando demasiado o no está disponible. Inténtalo nuevamente.",
         provider_status: lastProviderStatus || 502,
       }, 502);
     }
@@ -185,6 +203,8 @@ Deno.serve(async (req: Request) => {
         error: "Gemini devolvió una respuesta vacía",
       }, 502);
     }
+
+    console.log("AI HUB completed:", selectedModel, "in ms:", Date.now() - startedAt);
 
     return json({
       success: true,
