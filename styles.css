@@ -801,3 +801,14 @@ td, th {
     margin-left: auto;
   }
 }
+
+
+/* Configuración inicial accesible antes del inicio de sesión */
+.auth-card .security-hint {
+  color: var(--muted);
+  font-size: 10px;
+  line-height: 1.55;
+  margin-top: 14px;
+}
+.auth-card .initial-config-form label { margin-top: 16px; }
+.auth-card .initial-config-form .full-width { margin-top: 20px; }
