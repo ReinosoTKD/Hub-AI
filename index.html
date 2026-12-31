@@ -9,9 +9,7 @@
   <link rel="stylesheet" href="./styles.css">
 </head>
 <body>
-
   <div class="app-shell">
-
     <aside class="sidebar">
       <div class="brand">
         <div class="brand-icon">✦</div>
@@ -22,7 +20,6 @@
       </div>
 
       <div class="nav-label">WORKSPACE</div>
-
       <nav>
         <button class="nav-item active" data-page="dashboard">▦ Dashboard</button>
         <button class="nav-item" data-page="playground">✧ Playground</button>
@@ -31,7 +28,6 @@
       </nav>
 
       <div class="nav-label settings-label">SYSTEM</div>
-
       <nav>
         <button class="nav-item" data-page="settings">⚙ Settings</button>
       </nav>
@@ -46,19 +42,20 @@
     </aside>
 
     <main class="main-content">
-
       <header class="topbar">
         <div>
-          <div class="breadcrumb">Workspace / <span id="breadcrumb">Dashboard</span></div>
+          <div class="breadcrumb">
+            Workspace / <span id="breadcrumb">Dashboard</span>
+          </div>
           <h1 id="pageTitle">Dashboard</h1>
         </div>
-
         <div class="top-actions">
           <span class="environment">DEVELOPMENT</span>
           <div class="avatar" id="userAvatar">A</div>
         </div>
       </header>
 
+      <!-- AUTHENTICATION -->
       <section id="authPanel" class="auth-panel hidden">
         <div class="auth-card">
           <div class="brand-icon">✦</div>
@@ -67,25 +64,45 @@
 
           <form id="initialConfigForm" class="initial-config-form">
             <label for="initialProjectUrl">Supabase Project URL</label>
-            <input id="initialProjectUrl" type="url" value="https://qeanytjjqqzsmlhabonk.supabase.co" required>
+            <input
+              id="initialProjectUrl"
+              type="url"
+              value="https://qeanytjjqqzsmlhabonk.supabase.co"
+              required
+            >
+
             <label for="initialAnonKey">Publishable / Anon Key</label>
-            <input id="initialAnonKey" type="password" autocomplete="off" placeholder="sb_publishable_..." required>
-            <button id="saveInitialConfig" class="primary-btn full-width" type="submit">Guardar y continuar</button>
-            <p class="security-hint">Usa únicamente la clave pública de Supabase. No introduzcas claves secretas ni la API key de Gemini.</p>
+            <input
+              id="initialAnonKey"
+              type="password"
+              autocomplete="off"
+              placeholder="sb_publishable_..."
+              required
+            >
+
+            <button id="saveInitialConfig" class="primary-btn full-width" type="submit">
+              Guardar y continuar
+            </button>
+
+            <p class="security-hint">
+              Utiliza únicamente la clave pública de Supabase.
+              Nunca introduzcas claves secretas ni la API key de Gemini.
+            </p>
           </form>
 
           <div id="loginSection" class="hidden">
-          <p>Inicia sesión para acceder a tu entorno de desarrollo.</p>
-          <form id="loginForm">
-            <label for="email">Correo electrónico</label>
-            <input id="email" type="email" placeholder="developer@example.com" required>
+            <p>Inicia sesión para acceder a tu entorno de desarrollo.</p>
+            <form id="loginForm">
+              <label for="email">Correo electrónico</label>
+              <input id="email" type="email" placeholder="developer@example.com" required>
 
-            <label for="password">Contraseña</label>
-            <input id="password" type="password" placeholder="Tu contraseña" required>
+              <label for="password">Contraseña</label>
+              <input id="password" type="password" placeholder="Tu contraseña" required>
 
-            <button class="primary-btn full-width" type="submit">Iniciar sesión</button>
-          </form>
-
+              <button class="primary-btn full-width" type="submit">
+                Iniciar sesión
+              </button>
+            </form>
           </div>
 
           <p id="authMessage" class="message"></p>
@@ -96,7 +113,6 @@
 
         <!-- DASHBOARD -->
         <section class="page" id="dashboard">
-
           <div class="welcome-row">
             <div>
               <h2>System overview</h2>
@@ -115,7 +131,7 @@
             <article class="stat-card">
               <span>ACTIVE MODEL</span>
               <strong class="model-name">Gemini</strong>
-              <small>gemini-3.8-flash</small>
+              <small>Google AI</small>
             </article>
 
             <article class="stat-card">
@@ -163,7 +179,7 @@
                 <div class="infra-icon">G</div>
                 <div class="infra-info">
                   <strong>Google Gemini</strong>
-                  <small>gemini-3.8-flash</small>
+                  <small>AI Provider</small>
                 </div>
                 <span class="status-badge">Configured</span>
               </div>
@@ -196,12 +212,10 @@
               </button>
             </article>
           </div>
-
         </section>
 
         <!-- PLAYGROUND -->
         <section class="page hidden" id="playground">
-
           <div class="welcome-row">
             <div>
               <h2>AI Playground</h2>
@@ -218,7 +232,7 @@
               </div>
               <div>
                 <span class="toolbar-label">MODEL</span>
-                <strong>gemini-3.8-flash</strong>
+                <strong>Gemini Flash</strong>
               </div>
               <button id="clearChat" class="secondary-btn">Limpiar chat</button>
             </div>
@@ -239,6 +253,7 @@
                 maxlength="20000"
                 required
               ></textarea>
+
               <div class="chat-input-footer">
                 <span>Google Gemini · Secure API Gateway</span>
                 <button id="sendBtn" class="primary-btn" type="submit">
@@ -264,7 +279,7 @@
               <h3>Google AI — Gemini</h3>
               <p>Proveedor de modelos generativos de Google.</p>
               <div class="provider-meta">
-                <span>gemini-3.8-flash</span>
+                <span>Gemini Flash</span>
                 <span>API Key: Supabase Vault</span>
               </div>
             </div>
@@ -274,8 +289,9 @@
           <div class="panel notice-panel">
             <h3>Provider management</h3>
             <p>
-              Esta primera versión utiliza Google Gemini. La incorporación
-              de nuevos proveedores se realizará desde el backend seguro.
+              Esta primera versión utiliza Google Gemini.
+              La incorporación de nuevos proveedores se realizará
+              desde el backend seguro.
             </p>
           </div>
         </section>
@@ -307,7 +323,9 @@
                 </thead>
                 <tbody id="logsBody">
                   <tr>
-                    <td colspan="4" class="empty-table">Todavía no hay solicitudes.</td>
+                    <td colspan="4" class="empty-table">
+                      Todavía no hay solicitudes.
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -334,27 +352,28 @@
             <label for="anonKey">Supabase Publishable / Anon Key</label>
             <input id="anonKey" type="password" placeholder="sb_publishable_...">
 
-            <button id="saveConfig" class="primary-btn">Guardar configuración</button>
+            <button id="saveConfig" class="primary-btn">
+              Guardar configuración
+            </button>
+
             <p id="settingsMessage" class="message"></p>
 
             <div class="security-note">
               <strong>Security notice</strong>
               <p>
                 Solo debes colocar aquí la clave pública de Supabase.
-                Nunca introduzcas una service_role key, secret key ni
-                la clave de Google Gemini.
+                Nunca introduzcas una service_role key, secret key
+                ni la clave de Google Gemini.
               </p>
             </div>
           </article>
         </section>
-
       </div>
 
       <footer class="footer">
         <span>AI HUB · Developer Console</span>
         <span>Version 1.0.0</span>
       </footer>
-
     </main>
   </div>
 
