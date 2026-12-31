@@ -125,7 +125,7 @@ Deno.serve(async (req: Request) => {
       }
 
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 20000);
+      const timeout = setTimeout(() => controller.abort(), 60000);
       let providerResponse: Response;
       try {
         providerResponse = await fetch(
@@ -135,20 +135,21 @@ Deno.serve(async (req: Request) => {
             headers: {
               "Authorization": `Bearer ${apiKey}`,
               "Content-Type": "application/json",
+              "Accept": "application/json",
             },
             body: JSON.stringify({
               model,
               messages: [{ role: "user", content: message.trim() }],
-              max_tokens: 1024,
+              max_tokens: 512,
               temperature: 0.2,
               stream: false,
             }),
             signal: controller.signal,
           },
         );
-      } catch {
+      } catch (error) {
         clearTimeout(timeout);
-        console.error("NVIDIA request timed out or network failed:", model);
+        console.error("NVIDIA transport failure:", model, error instanceof Error ? error.name : "UnknownError", error instanceof Error ? error.message : "unknown");
         return json({
           success: false,
           error: "NVIDIA está tardando demasiado o no está disponible. Inténtalo nuevamente.",
