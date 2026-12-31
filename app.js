@@ -323,7 +323,7 @@ function addLog(status) {
   const values = [
     new Date().toLocaleTimeString(),
     "Google",
-    "gemini-2.5-flash",
+    "gemini-3.8-flash",
     status
   ];
 
