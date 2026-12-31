@@ -104,46 +104,78 @@ Deno.serve(async (req: Request) => {
       }, 500);
     }
 
-    // Solicitud al modelo de Google Gemini
-    const geminiResponse = await fetch(
-      "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
-      {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "x-goog-api-key": geminiKey,
-        },
-        body: JSON.stringify({
-          contents: [
+    // Modelos estables verificados en la documentación oficial de Gemini.
+    // Reintentos breves para fallos transitorios y fallback a Flash-Lite.
+    const models = ["gemini-3.8-flash", "gemini-3.5-flash-lite"];
+    const retryableStatuses = new Set([429, 500, 502, 503, 504]);
+    let successfulResult: any = null;
+    let selectedModel = "";
+    let lastProviderStatus = 0;
+
+    for (const model of models) {
+      for (let attempt = 0; attempt < 2; attempt++) {
+        let providerResponse: Response;
+
+        try {
+          providerResponse = await fetch(
+            `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
             {
-              role: "user",
-              parts: [{ text: message.trim() }],
+              method: "POST",
+              headers: {
+                "Content-Type": "application/json",
+                "x-goog-api-key": geminiKey,
+              },
+              body: JSON.stringify({
+                contents: [
+                  {
+                    role: "user",
+                    parts: [{ text: message.trim() }],
+                  },
+                ],
+              }),
             },
-          ],
-        }),
-      },
-    );
+          );
+        } catch (networkError) {
+          console.error("Gemini network error:", model, attempt + 1);
+          lastProviderStatus = 0;
+          if (attempt === 0) {
+            await new Promise((resolve) => setTimeout(resolve, 500));
+            continue;
+          }
+          break;
+        }
 
-    if (!geminiResponse.ok) {
-      const providerError = await geminiResponse.text();
+        if (providerResponse.ok) {
+          successfulResult = await providerResponse.json();
+          selectedModel = model;
+          break;
+        }
 
-      // Registrar el error sin revelar la API Key
-      console.error(
-        "Gemini API error:",
-        geminiResponse.status,
-        providerError.slice(0, 1500),
-      );
+        lastProviderStatus = providerResponse.status;
+        console.error("Gemini API error:", model, providerResponse.status);
 
+        if (!retryableStatuses.has(providerResponse.status)) {
+          // Los errores permanentes no se repiten ni se ocultan con fallback.
+          break;
+        }
+
+        if (attempt === 0) {
+          await new Promise((resolve) => setTimeout(resolve, 700));
+        }
+      }
+
+      if (successfulResult) break;
+    }
+
+    if (!successfulResult) {
       return json({
         success: false,
-        error: "Google Gemini no pudo procesar la solicitud",
-        provider_status: geminiResponse.status,
+        error: "Google Gemini no está disponible temporalmente. Inténtalo de nuevo.",
+        provider_status: lastProviderStatus || 502,
       }, 502);
     }
 
-    const result = await geminiResponse.json();
-
-    const responseText = result?.candidates?.[0]?.content?.parts
+    const responseText = successfulResult?.candidates?.[0]?.content?.parts
       ?.map((part: { text?: string }) => part.text ?? "")
       .join("") ?? "";
 
@@ -157,7 +189,7 @@ Deno.serve(async (req: Request) => {
     return json({
       success: true,
       provider: "google",
-      model: "gemini-3.8-flash",
+      model: selectedModel,
       response: responseText,
     });
 
