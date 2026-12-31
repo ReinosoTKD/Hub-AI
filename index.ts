@@ -2,12 +2,12 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 
 let cachedGeminiKey: string | null = null;
 let cachedGeminiKeyAt = 0;
-let cachedNvidiaKey: string | null = null;
-let cachedNvidiaKeyAt = 0;
+let cachedGroqKey: string | null = null;
+let cachedGroqKeyAt = 0;
 const KEY_CACHE_MS = 5 * 60 * 1000;
-const NVIDIA_MODELS = new Set([
-  "z-ai/glm-5.3-flash",
-  "minimaxai/minimax-m3.1-flash",
+const GROQ_MODELS = new Set([
+  "openai/gpt-oss-20b",
+  "openai/gpt-oss-120b",
 ]);
 
 const corsHeaders = {
@@ -76,7 +76,7 @@ Deno.serve(async (req: Request) => {
     if (typeof message !== "string" || !message.trim() || message.length > 20000) {
       return json({ success: false, error: "Mensaje inválido" }, 400);
     }
-    if (provider !== "google" && provider !== "nvidia") {
+    if (provider !== "google" && provider !== "groq") {
       return json({ success: false, error: "Proveedor no válido" }, 400);
     }
 
@@ -99,91 +99,41 @@ Deno.serve(async (req: Request) => {
 
     const startedAt = Date.now();
 
-    if (provider === "nvidia") {
-      const model = typeof requestedModel === "string" && requestedModel
-        ? requestedModel
-        : "z-ai/glm-5.3-flash";
-      if (!NVIDIA_MODELS.has(model)) {
-        return json({ success: false, error: "Modelo NVIDIA no permitido" }, 400);
+    if (provider === "groq") {
+      const model = typeof requestedModel === "string" && requestedModel ? requestedModel : "openai/gpt-oss-20b";
+      if (!GROQ_MODELS.has(model)) return json({ success: false, error: "Modelo Groq no permitido" }, 400);
+      let apiKey = cachedGroqKey;
+      if (!apiKey || Date.now() - cachedGroqKeyAt > KEY_CACHE_MS) {
+        apiKey = await readVaultSecret(supabaseUrl, supabaseSecretKey, "ai_hub_get_groq_key");
+        if (!apiKey) return json({ success: false, error: "No se pudo recuperar la credencial de Groq desde Vault" }, 503);
+        cachedGroqKey = apiKey;
+        cachedGroqKeyAt = Date.now();
       }
-
-      let apiKey = cachedNvidiaKey;
-      if (!apiKey || Date.now() - cachedNvidiaKeyAt > KEY_CACHE_MS) {
-        apiKey = await readVaultSecret(
-          supabaseUrl,
-          supabaseSecretKey,
-          "ai_hub_get_nvidia_key",
-        );
-        if (!apiKey) {
-          return json({
-            success: false,
-            error: "No se pudo recuperar la credencial de NVIDIA desde Vault",
-          }, 503);
-        }
-        cachedNvidiaKey = apiKey;
-        cachedNvidiaKeyAt = Date.now();
-      }
-
       const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 60000);
+      const timeout = setTimeout(() => controller.abort(), 45000);
       let providerResponse: Response;
       try {
-        providerResponse = await fetch(
-          "https://integrate.api.nvidia.com/v1/chat/completions",
-          {
-            method: "POST",
-            headers: {
-              "Authorization": `Bearer ${apiKey}`,
-              "Content-Type": "application/json",
-              "Accept": "application/json",
-            },
-            body: JSON.stringify({
-              model,
-              messages: [{ role: "user", content: message.trim() }],
-              max_tokens: 512,
-              temperature: 0.2,
-              stream: false,
-            }),
-            signal: controller.signal,
-          },
-        );
+        providerResponse = await fetch("https://api.groq.com/openai/v1/chat/completions", {
+          method: "POST",
+          headers: { "Authorization": "Bearer " + apiKey, "Content-Type": "application/json", "Accept": "application/json" },
+          body: JSON.stringify({ model, messages: [{ role: "user", content: message.trim() }], max_tokens: 1024, temperature: 0.2, stream: false }),
+          signal: controller.signal,
+        });
       } catch (error) {
         clearTimeout(timeout);
-        console.error("NVIDIA transport failure:", model, error instanceof Error ? error.name : "UnknownError", error instanceof Error ? error.message : "unknown");
-        return json({
-          success: false,
-          error: "NVIDIA está tardando demasiado o no está disponible. Inténtalo nuevamente.",
-          provider_status: 504,
-        }, 502);
+        console.error("Groq transport failure:", model, error instanceof Error ? error.name : "UnknownError");
+        return json({ success: false, error: "Groq está tardando demasiado o no está disponible. Inténtalo nuevamente.", provider_status: 504 }, 502);
       }
       clearTimeout(timeout);
-
       if (!providerResponse.ok) {
-        console.error("NVIDIA API error:", model, providerResponse.status);
-        return json({
-          success: false,
-          error: providerResponse.status === 401 || providerResponse.status === 403
-            ? "NVIDIA rechazó la credencial o sus permisos."
-            : providerResponse.status === 429
-            ? "NVIDIA alcanzó temporalmente su límite de solicitudes."
-            : "NVIDIA no pudo completar la solicitud.",
-          provider_status: providerResponse.status,
-        }, 502);
+        console.error("Groq API error:", model, providerResponse.status);
+        return json({ success: false, error: providerResponse.status === 401 || providerResponse.status === 403 ? "Groq rechazó la credencial o sus permisos." : providerResponse.status === 429 ? "Groq alcanzó temporalmente su límite de solicitudes." : "Groq no pudo completar la solicitud.", provider_status: providerResponse.status }, 502);
       }
-
       const result = await providerResponse.json();
       const responseText = result?.choices?.[0]?.message?.content;
-      if (typeof responseText !== "string" || !responseText.trim()) {
-        return json({ success: false, error: "NVIDIA devolvió una respuesta vacía" }, 502);
-      }
-
-      console.log("AI HUB completed:", "nvidia", model, "in ms:", Date.now() - startedAt);
-      return json({
-        success: true,
-        provider: "nvidia",
-        model,
-        response: responseText,
-      });
+      if (typeof responseText !== "string" || !responseText.trim()) return json({ success: false, error: "Groq devolvió una respuesta vacía" }, 502);
+      console.log("AI HUB completed:", "groq", model, "in ms:", Date.now() - startedAt);
+      return json({ success: true, provider: "groq", model, response: responseText });
     }
 
     // Gemini conserva su modelo principal y fallback actuales.
