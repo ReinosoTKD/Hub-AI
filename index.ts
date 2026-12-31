@@ -6,7 +6,6 @@ let cachedGroqKey: string | null = null;
 let cachedGroqKeyAt = 0;
 const KEY_CACHE_MS = 5 * 60 * 1000;
 const GROQ_MODELS = new Set([
-  "openai/gpt-oss-20b",
   "openai/gpt-oss-120b",
 ]);
 
@@ -100,7 +99,7 @@ Deno.serve(async (req: Request) => {
     const startedAt = Date.now();
 
     if (provider === "groq") {
-      const model = typeof requestedModel === "string" && requestedModel ? requestedModel : "openai/gpt-oss-20b";
+      const model = typeof requestedModel === "string" && requestedModel ? requestedModel : "openai/gpt-oss-120b";
       if (!GROQ_MODELS.has(model)) return json({ success: false, error: "Modelo Groq no permitido" }, 400);
       let apiKey = cachedGroqKey;
       if (!apiKey || Date.now() - cachedGroqKeyAt > KEY_CACHE_MS) {
