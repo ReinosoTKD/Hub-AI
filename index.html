@@ -47,7 +47,7 @@
             <input id="initialProjectUrl" type="url" value="https://qeanytjjqqzsmlhabonk.supabase.co" autocomplete="url" required>
             <label for="initialAnonKey">Publishable key</label>
             <input id="initialAnonKey" type="password" autocomplete="off" placeholder="sb_publishable_..." required>
-            <p class="field-help">Usa solo la clave pública de Supabase. Nunca pegues aquí la service role key ni la API key de Gemini.</p>
+            <p class="field-help">Usa solo la clave pública de Supabase. Nunca pegues aquí claves privadas ni API keys de proveedores.</p>
             <button id="saveInitialConfig" class="primary-btn auth-submit" type="submit"><span>Guardar conexión</span><span>↗</span></button>
           </form>
           <div id="authMessage" class="auth-message" role="status"></div>
@@ -124,7 +124,7 @@
 
         <section class="page hidden" id="settings">
           <div class="page-heading"><div><span class="eyebrow">WORKSPACE CONFIGURATION</span><h1>Settings</h1><p>Administra la conexión pública del proyecto Supabase.</p></div></div>
-          <article class="panel settings-panel"><div class="settings-section-heading"><div><h2>Supabase connection</h2><p>Estas credenciales públicas se utilizan para autenticar el frontend.</p></div><span class="health-indicator"><i></i> CLIENT CONFIG</span></div><label for="projectUrl">Project URL</label><input id="projectUrl" type="url" autocomplete="url"><label for="anonKey">Publishable key</label><input id="anonKey" type="password" autocomplete="off" placeholder="sb_publishable_..."><div class="settings-actions"><button id="saveConfig" class="primary-btn">Save changes</button><button id="recheckConnection" class="secondary-btn">Check session</button></div><p id="settingsMessage" class="settings-message" role="status"></p><div class="security-note"><b>Security note</b><p>No guardes aquí una service_role key, secret key ni la API key de Gemini. Las claves privadas deben permanecer en Supabase Vault y ser utilizadas exclusivamente desde el backend.</p></div></article>
+          <article class="panel settings-panel"><div class="settings-section-heading"><div><h2>Supabase connection</h2><p>Estas credenciales públicas se utilizan para autenticar el frontend.</p></div><span class="health-indicator"><i></i> CLIENT CONFIG</span></div><label for="projectUrl">Project URL</label><input id="projectUrl" type="url" autocomplete="url"><label for="anonKey">Publishable key</label><input id="anonKey" type="password" autocomplete="off" placeholder="sb_publishable_..."><div class="settings-actions"><button id="saveConfig" class="primary-btn">Save changes</button><button id="recheckConnection" class="secondary-btn">Check session</button></div><p id="settingsMessage" class="settings-message" role="status"></p><div class="security-note"><b>Security note</b><p>No guardes aquí una service_role key, secret key ni API keys de proveedores. Las claves privadas deben permanecer en Supabase Vault y ser utilizadas exclusivamente desde el backend.</p></div></article>
         </section>
       </div>
       <footer class="footer"><span>AI HUB <i>•</i> Developer Console</span><span>Secure AI gateway</span></footer>
