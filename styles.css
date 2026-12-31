@@ -236,8 +236,8 @@ button {
   font-size: 9px;
   color: var(--green);
   letter-spacing: 1px;
-  border: 1px solid #285d4c;
-  background: #172b27;
+  border: 1px solid #3ecf8e;
+  background: #172b22;
   border-radius: 5px;
   padding: 7px 9px;
   white-space: nowrap;
@@ -405,7 +405,7 @@ button {
 .footer {
   display: flex;
   justify-content: space-between;
-  color: #677187;
+  color: #747a75;
   font-size: 10px;
   padding: 35px 0 20px;
 }
@@ -442,7 +442,7 @@ button {
 
 .secondary-btn {
   margin-left: auto;
-  background: #252b3a;
+  background: #222522;
   color: #dfe3df;
   border: 1px solid var(--border);
   border-radius: 6px;
@@ -643,7 +643,7 @@ button {
 }
 
 .security-note p {
-  color: #b9a98b;
+  color: #929892;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -712,7 +712,7 @@ td, th {
 .message {
   min-height: 15px;
   font-size: 11px;
-  color: #e6bd83;
+  color: #f5a623;
 }
 
 @media (max-width: 1050px) {
@@ -840,7 +840,7 @@ body { background: var(--bg); }
 .security-note { border-color: #6b512a; background: #292218; }
 .security-note strong { color: #f5a623; }
 .live-tag, .status-badge { color: #3ecf8e; }
-.live-tag { border-color: #285d4c; background: #172b22; }
+.live-tag { border-color: #3ecf8e; background: #172b22; }
 .status-badge { background: #19352a; }
 .chat-message.user { background: #20352a; }
 .chat-message.ai { background: #202421; }
