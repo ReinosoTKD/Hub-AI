@@ -63,8 +63,19 @@
         <div class="auth-card">
           <div class="brand-icon">✦</div>
           <h2>Acceso a AI HUB</h2>
-          <p>Inicia sesión para acceder a tu entorno de desarrollo.</p>
+          <p>Conecta tu proyecto Supabase para continuar.</p>
 
+          <form id="initialConfigForm" class="initial-config-form">
+            <label for="initialProjectUrl">Supabase Project URL</label>
+            <input id="initialProjectUrl" type="url" value="https://qeanytjjqqzsmlhabonk.supabase.co" required>
+            <label for="initialAnonKey">Publishable / Anon Key</label>
+            <input id="initialAnonKey" type="password" autocomplete="off" placeholder="sb_publishable_..." required>
+            <button id="saveInitialConfig" class="primary-btn full-width" type="submit">Guardar y continuar</button>
+            <p class="security-hint">Usa únicamente la clave pública de Supabase. No introduzcas claves secretas ni la API key de Gemini.</p>
+          </form>
+
+          <div id="loginSection" class="hidden">
+          <p>Inicia sesión para acceder a tu entorno de desarrollo.</p>
           <form id="loginForm">
             <label for="email">Correo electrónico</label>
             <input id="email" type="email" placeholder="developer@example.com" required>
@@ -74,6 +85,8 @@
 
             <button class="primary-btn full-width" type="submit">Iniciar sesión</button>
           </form>
+
+          </div>
 
           <p id="authMessage" class="message"></p>
         </div>
