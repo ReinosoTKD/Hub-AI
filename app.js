@@ -9,8 +9,9 @@ import { createClient } from
 const DEFAULT_SUPABASE_URL =
   "https://qeanytjjqqzsmlhabonk.supabase.co";
 
-const EDGE_FUNCTION_URL =
-  `${DEFAULT_SUPABASE_URL}/functions/v1/ai-hub`;
+function getEdgeFunctionUrl() {
+  return getConfig().url + "/functions/v1/ai-hub";
+}
 
 const CONFIG_KEY = "ai_hub_public_config";
 
@@ -108,6 +109,9 @@ document.querySelectorAll("[data-go]").forEach(button => {
 
 function showAuth(message = "") {
   document.getElementById("authPanel").classList.remove("hidden");
+  const hasConfig = Boolean(getConfig().key);
+  document.getElementById("initialConfigForm").classList.toggle("hidden", hasConfig);
+  document.getElementById("loginSection").classList.toggle("hidden", !hasConfig);
   document.getElementById("authMessage").textContent = message;
 }
 
@@ -115,41 +119,38 @@ function hideAuth() {
   document.getElementById("authPanel").classList.add("hidden");
 }
 
+let authListenerRegistered = false;
+
 async function checkSession() {
   if (!initializeSupabase()) {
-    showAuth("Configura primero la clave pública de Supabase en Settings.");
+    showAuth("Primero configura la conexión pública de Supabase.");
     return;
   }
-
-  const {
-    data: { session },
-    error
-  } = await supabase.auth.getSession();
-
-  if (error) {
-    showAuth("No se pudo verificar la sesión.");
-    return;
-  }
-
-  currentSession = session;
-
-  if (session) {
-    hideAuth();
-    updateUser(session);
-  } else {
-    showAuth("Inicia sesión para continuar.");
-  }
-
-  supabase.auth.onAuthStateChange((_event, session) => {
+  try {
+    const { data: { session }, error } = await supabase.auth.getSession();
+    if (error) throw error;
     currentSession = session;
-
     if (session) {
       hideAuth();
       updateUser(session);
     } else {
-      showAuth();
+      showAuth("Configuración guardada. Inicia sesión para continuar.");
     }
-  });
+    if (!authListenerRegistered) {
+      authListenerRegistered = true;
+      supabase.auth.onAuthStateChange((_event, nextSession) => {
+        currentSession = nextSession;
+        if (nextSession) {
+          hideAuth();
+          updateUser(nextSession);
+        } else {
+          showAuth("Tu sesión está cerrada.");
+        }
+      });
+    }
+  } catch (error) {
+    showAuth("No se pudo conectar con Supabase: " + error.message);
+  }
 }
 
 function updateUser(session) {
@@ -163,35 +164,27 @@ document.getElementById("loginForm").addEventListener(
   "submit",
   async event => {
     event.preventDefault();
-
     if (!supabase) {
       showAuth("Configura Supabase antes de iniciar sesión.");
       return;
     }
-
     const email = document.getElementById("email").value.trim();
     const password = document.getElementById("password").value;
-
-    const button = event.submitter;
+    const button = event.submitter || event.currentTarget.querySelector('button[type="submit"]');
     button.disabled = true;
     button.textContent = "Verificando...";
-
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email,
-      password
-    });
-
-    button.disabled = false;
-    button.textContent = "Iniciar sesión";
-
-    if (error) {
-      showAuth(error.message);
-      return;
+    try {
+      const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) throw error;
+      currentSession = data.session;
+      updateUser(data.session);
+      hideAuth();
+    } catch (error) {
+      showAuth(error.message || "No se pudo iniciar sesión. Inténtalo nuevamente.");
+    } finally {
+      button.disabled = false;
+      button.textContent = "Iniciar sesión";
     }
-
-    currentSession = data.session;
-    updateUser(data.session);
-    hideAuth();
   }
 );
 
@@ -268,7 +261,7 @@ chatForm.addEventListener("submit", async event => {
       throw new Error("Tu sesión ha expirado. Inicia sesión nuevamente.");
     }
 
-    const response = await fetch(EDGE_FUNCTION_URL, {
+    const response = await fetch(getEdgeFunctionUrl(), {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -342,6 +335,34 @@ function addLog(status) {
 
   body.prepend(row);
 }
+
+// ==========================================
+// CONFIGURACIÓN INICIAL (ANTES DEL LOGIN)
+// ==========================================
+
+document.getElementById("initialConfigForm").addEventListener("submit", async event => {
+  event.preventDefault();
+  const url = document.getElementById("initialProjectUrl").value.trim();
+  const key = document.getElementById("initialAnonKey").value.trim();
+  const button = document.getElementById("saveInitialConfig");
+  button.disabled = true;
+  button.textContent = "Guardando...";
+  try {
+    const parsedUrl = new URL(url);
+    if (parsedUrl.protocol !== "https:") throw new Error("La URL de Supabase debe utilizar HTTPS.");
+    if (!key) throw new Error("Introduce la clave pública de Supabase.");
+    localStorage.setItem(CONFIG_KEY, JSON.stringify({ url: parsedUrl.origin, key }));
+    document.getElementById("projectUrl").value = parsedUrl.origin;
+    document.getElementById("anonKey").value = key;
+    if (!initializeSupabase()) throw new Error("No se pudo inicializar Supabase.");
+    await checkSession();
+  } catch (error) {
+    document.getElementById("authMessage").textContent = error.message || "No se pudo guardar la configuración.";
+  } finally {
+    button.disabled = false;
+    button.textContent = "Guardar y continuar";
+  }
+});
 
 // ==========================================
 // SETTINGS
