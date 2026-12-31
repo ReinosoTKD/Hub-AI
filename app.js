@@ -10,8 +10,8 @@ const getConfig=()=>{try{const saved=JSON.parse(localStorage.getItem(CONFIG_KEY)
 const getEdgeFunctionUrl=()=>getConfig().url+"/functions/v1/ai-hub";
 function initializeSupabase(){const config=getConfig();if(!config.key){supabase=null;return false}supabase=createClient(config.url,config.key);return true}
 
-const titles={dashboard:"Overview",playground:"Playground",providers:"AI Providers",logs:"Request logs",settings:"Settings"};
-function navigate(page){if(!titles[page])return;document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));$(page).classList.remove("hidden");document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));$("pageTitle")?.replaceChildren(document.createTextNode(titles[page]));$("breadcrumb").textContent=titles[page];$("sidebar").classList.remove("mobile-open");if(page==="dashboard")drawChart()}
+const titles={dashboard:"Overview",playground:"Playground",providers:"AI Providers",apiKeys:"API Keys",logs:"Request logs",settings:"Settings"};
+function navigate(page){if(!titles[page])return;document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));$(page).classList.remove("hidden");document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));$("pageTitle")?.replaceChildren(document.createTextNode(titles[page]));$("breadcrumb").textContent=titles[page];$("sidebar").classList.remove("mobile-open");if(page==="dashboard")drawChart();if(page==="apiKeys")loadApiKeys()}
 document.querySelectorAll(".nav-item").forEach(el=>el.addEventListener("click",()=>navigate(el.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>navigate(el.dataset.go)));
 $("collapseSidebar").addEventListener("click",()=>$("sidebar").classList.toggle("collapsed"));
@@ -32,6 +32,41 @@ const remembered=localStorage.getItem(EMAIL_KEY);if(remembered){$("email").value
 $("loginForm").addEventListener("submit",async event=>{event.preventDefault();if(!supabase){showAuth("Configura Supabase antes de iniciar sesión.","setup");return}const email=$("email").value.trim(),password=$("password").value,button=event.submitter||$("loginForm").querySelector("button[type=submit]");button.disabled=true;button.querySelector("span").textContent="Verificando...";$("authMessage").textContent="";try{if($("rememberEmail").checked)localStorage.setItem(EMAIL_KEY,email);else localStorage.removeItem(EMAIL_KEY);const{data,error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;currentSession=data.session;updateUser(data.session);hideAuth()}catch(error){$("authMessage").textContent=error.message||"No se pudo iniciar sesión."}finally{button.disabled=false;button.querySelector("span").textContent="Entrar al workspace"}});
 $("forgotPassword").addEventListener("click",async()=>{if(!supabase){$("authMessage").textContent="Primero conecta tu proyecto Supabase.";return}const email=$("email").value.trim();if(!email){$("authMessage").textContent="Escribe tu correo electrónico para recibir el enlace de recuperación.";return}try{const{error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+window.location.pathname});if(error)throw error;$("authMessage").textContent="Si la cuenta existe, recibirás un correo para restablecer la contraseña."}catch(error){$("authMessage").textContent=error.message}});
 $("logoutBtn").addEventListener("click",async()=>{if(!supabase)return;const{error}=await supabase.auth.signOut();if(error){showAuth(error.message);return}currentSession=null;showAuth("Sesión cerrada.","login")});
+
+
+async function callKeyManagement(payload){
+  if(!supabase||!currentSession)throw new Error("Inicia sesión para administrar tus API Keys.");
+  const {data:{session},error}=await supabase.auth.getSession();if(error||!session)throw new Error("Tu sesión ha expirado.");
+  const response=await fetch(getEdgeFunctionUrl(),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":getConfig().key},body:JSON.stringify(payload)});
+  const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"No se pudo completar la operación.");return result;
+}
+function renderApiKeys(keys){
+  const host=$("apiKeysList");host.replaceChildren();
+  if(!keys.length){const p=document.createElement("p");p.className="empty-table";p.textContent="Todavía no has creado ninguna API Key.";host.append(p);return}
+  keys.forEach(item=>{
+    const row=document.createElement("div");row.className="api-key-row";
+    const info=document.createElement("div");info.className="api-key-info";
+    const name=document.createElement("b");name.textContent=item.name;
+    const meta=document.createElement("small");meta.textContent=item.key_prefix+"••••  ·  Creada "+new Date(item.created_at).toLocaleDateString();
+    const usage=document.createElement("small");const used=item.quota_date===new Date().toISOString().slice(0,10)?item.requests_today:0;usage.textContent=used+" / 100 solicitudes hoy"+(item.last_used_at?" · Último uso "+new Date(item.last_used_at).toLocaleString():"");
+    info.append(name,meta,usage);
+    const actions=document.createElement("div");actions.className="api-key-actions";
+    const state=document.createElement("span");state.className="api-key-state "+(item.revoked_at?"revoked":"active");state.textContent=item.revoked_at?"REVOKED":"ACTIVE";actions.append(state);
+    if(!item.revoked_at){const revoke=document.createElement("button");revoke.className="secondary-btn revoke-key-btn";revoke.type="button";revoke.textContent="Revoke";revoke.addEventListener("click",async()=>{if(!confirm("¿Revocar esta API Key? Las aplicaciones que la usan dejarán de funcionar."))return;revoke.disabled=true;try{await callKeyManagement({action:"keys.revoke",id:item.id});await loadApiKeys()}catch(e){alert(e.message)}finally{revoke.disabled=false}});actions.append(revoke)}
+    row.append(info,actions);host.append(row);
+  });
+}
+async function loadApiKeys(){
+  const host=$("apiKeysList");if(!host)return;host.textContent="Cargando claves...";
+  try{const result=await callKeyManagement({action:"keys.list"});renderApiKeys(result.keys||[])}catch(error){host.textContent=error.message}
+}
+$("createApiKeyForm").addEventListener("submit",async event=>{
+  event.preventDefault();const button=$("createApiKeyBtn");button.disabled=true;button.textContent="Creating...";
+  try{const result=await callKeyManagement({action:"keys.create",name:$("apiKeyName").value.trim()});$("newApiKeyValue").textContent=result.api_key;$("newApiKeyBox").classList.remove("hidden");await loadApiKeys()}
+  catch(error){alert(error.message)}finally{button.disabled=false;button.innerHTML='Create API Key <span>↗</span>'}
+});
+$("copyNewApiKey").addEventListener("click",async()=>{const value=$("newApiKeyValue").textContent;try{await navigator.clipboard.writeText(value);$("copyNewApiKey").textContent="Copied"}catch{$("copyNewApiKey").textContent="Copy failed"}});
+$("refreshApiKeys").addEventListener("click",loadApiKeys);
 
 function addChatMessage(role,content,provider){const welcome=$("chatMessages").querySelector(".chat-empty");if(welcome)welcome.remove();const element=document.createElement("div");element.className="chat-message "+role;const label=document.createElement("span");label.className="message-label";label.textContent=role==="user"?"YOU":(provider||$("providerSelect").value)==="groq"?"GROQ":"GOOGLE GEMINI";const body=document.createElement("div");body.textContent=content;element.append(label,body);$("chatMessages").append(element);$("chatMessages").scrollTop=$("chatMessages").scrollHeight;return body}
 function syncProviderSelection(){const provider=$("providerSelect").value,model=$("modelSelect");model.innerHTML=provider==="groq"?'<option value="openai/gpt-oss-120b">OpenAI GPT-OSS 120B</option>':'<option value="auto">Gemini Flash Lite · automático</option>';$("requestProvider").textContent=provider==="groq"?"Groq":"Google Gemini";$("requestModel").textContent=provider==="groq"?model.options[0].text:"Automatic";}
