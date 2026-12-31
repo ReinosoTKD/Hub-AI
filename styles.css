@@ -1,16 +1,16 @@
 
 :root {
   font-family: Inter, ui-sans-serif, system-ui, -apple-system, sans-serif;
-  color: #edf0f7;
-  background: #10131c;
+  color: #e6e9e7;
+  background: #101110;
   font-synthesis: none;
-  --bg: #10131c;
-  --panel: #181d29;
-  --panel-hover: #202737;
-  --border: #293143;
-  --muted: #929bad;
-  --accent: #8b91ff;
-  --green: #45d6a0;
+  --bg: #101110;
+  --panel: #171918;
+  --panel-hover: #222522;
+  --border: #2b302d;
+  --muted: #929892;
+  --accent: #3ecf8e;
+  --green: #3ecf8e;
 }
 
 * {
@@ -39,7 +39,7 @@ button {
 .sidebar {
   width: 255px;
   flex-shrink: 0;
-  background: #141925;
+  background: #141614;
   border-right: 1px solid var(--border);
   padding: 27px 18px;
   display: flex;
@@ -58,7 +58,7 @@ button {
   height: 40px;
   display: grid;
   place-items: center;
-  background: linear-gradient(135deg, #797fff, #a17aff);
+  background: #3ecf8e;
   border-radius: 12px;
   font-size: 24px;
   color: white;
@@ -78,7 +78,7 @@ button {
 }
 
 .nav-label {
-  color: #69748a;
+  color: #747a75;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: 1.5px;
@@ -96,7 +96,7 @@ button {
 
 .nav-item {
   border: 0;
-  color: #aab3c4;
+  color: #aeb4af;
   background: transparent;
   text-align: left;
   padding: 12px 13px;
@@ -107,7 +107,7 @@ button {
 
 .nav-item:hover, .nav-item.active {
   color: white;
-  background: #282d47;
+  background: #202923;
 }
 
 .nav-item.active {
@@ -166,7 +166,7 @@ button {
 }
 
 .breadcrumb span {
-  color: #d8dceb;
+  color: #dfe3df;
 }
 
 .topbar h1 {
@@ -183,9 +183,9 @@ button {
 .environment {
   font-size: 10px;
   letter-spacing: 1px;
-  color: #d6c78d;
-  border: 1px solid #665c39;
-  background: #282519;
+  color: #f5a623;
+  border: 1px solid #6b512a;
+  background: #292218;
   border-radius: 5px;
   padding: 7px 10px;
 }
@@ -193,7 +193,7 @@ button {
 .avatar {
   width: 34px;
   height: 34px;
-  background: #373c65;
+  background: #343a35;
   border-radius: 50%;
   display: grid;
   place-items: center;
@@ -280,7 +280,7 @@ button {
 }
 
 .model-name {
-  color: #b1a4ff;
+  color: #3ecf8e;
 }
 
 .online-text {
@@ -323,10 +323,10 @@ button {
   width: 35px;
   height: 35px;
   border-radius: 9px;
-  background: #282e46;
+  background: #252a26;
   display: grid;
   place-items: center;
-  color: #aaaaff;
+  color: #3ecf8e;
   font-weight: 800;
 }
 
@@ -352,8 +352,8 @@ button {
   font-size: 9px;
   padding: 6px 8px;
   border-radius: 5px;
-  color: #73dcb5;
-  background: #19352f;
+  color: #75dcae;
+  background: #19352a;
   white-space: nowrap;
 }
 
@@ -443,7 +443,7 @@ button {
 .secondary-btn {
   margin-left: auto;
   background: #252b3a;
-  color: #d6dbea;
+  color: #dfe3df;
   border: 1px solid var(--border);
   border-radius: 6px;
   padding: 8px 11px;
@@ -464,7 +464,7 @@ button {
 
 .welcome-symbol {
   font-size: 40px;
-  color: #a59cff;
+  color: #3ecf8e;
 }
 
 .welcome-message h2 {
@@ -488,18 +488,18 @@ button {
 }
 
 .chat-message.user {
-  background: #30365a;
+  background: #27372f;
   margin-left: auto;
 }
 
 .chat-message.ai {
-  background: #222a38;
+  background: #202421;
   border: 1px solid var(--border);
 }
 
 .message-label {
   display: block;
-  color: #a9a4ff;
+  color: #3ecf8e;
   font-size: 9px;
   margin-bottom: 7px;
   letter-spacing: 1px;
@@ -512,7 +512,7 @@ button {
 
 .chat-input-area textarea {
   width: 100%;
-  background: #111722;
+  background: #111311;
   color: white;
   border: 1px solid var(--border);
   border-radius: 8px;
@@ -540,7 +540,7 @@ button {
 /* Buttons and settings */
 
 .primary-btn {
-  background: linear-gradient(135deg, #777cff, #9280ec);
+  background: #3ecf8e;
   color: white;
   border: 0;
   padding: 10px 16px;
@@ -587,7 +587,7 @@ button {
 .provider-meta {
   display: flex;
   gap: 15px;
-  color: #a5adbf;
+  color: #a5aca6;
   font-size: 10px;
   margin-top: 12px;
   flex-wrap: wrap;
@@ -610,14 +610,14 @@ button {
   display: block;
   margin: 20px 0 8px;
   font-size: 11px;
-  color: #b6bfd0;
+  color: #b6bcb7;
 }
 
 .settings-panel input, .auth-card input {
   display: block;
   width: 100%;
   padding: 12px;
-  background: #101620;
+  background: #101210;
   border: 1px solid var(--border);
   border-radius: 7px;
   color: white;
@@ -631,19 +631,19 @@ button {
 
 .security-note {
   margin-top: 25px;
-  border: 1px solid #625438;
-  background: #292519;
+  border: 1px solid #6b512a;
+  background: #292218;
   padding: 14px;
   border-radius: 8px;
 }
 
 .security-note strong {
   font-size: 11px;
-  color: #e6c98a;
+  color: #f5a623;
 }
 
 .security-note p {
-  color: #b9ad91;
+  color: #b9a98b;
   font-size: 11px;
   line-height: 1.6;
 }
@@ -812,3 +812,40 @@ td, th {
 }
 .auth-card .initial-config-form label { margin-top: 16px; }
 .auth-card .initial-config-form .full-width { margin-top: 20px; }
+
+
+/* Supabase-inspired visual refinement */
+:root {
+  color-scheme: dark;
+  --bg: #101110;
+  --panel: #171918;
+  --panel-hover: #202522;
+  --border: #2b302d;
+  --muted: #929892;
+  --accent: #3ecf8e;
+  --green: #3ecf8e;
+}
+body { background: var(--bg); }
+.sidebar { background: #141614; }
+.brand-icon { background: #3ecf8e; color: #101110; border-radius: 9px; }
+.nav-item:hover, .nav-item.active { background: #202923; }
+.nav-item.active { box-shadow: inset 3px 0 #3ecf8e; }
+.primary-btn { background: #3ecf8e; color: #101110; }
+.primary-btn:hover { background: #55d99d; filter: none; }
+.primary-btn:focus-visible, .secondary-btn:focus-visible, .nav-item:focus-visible,
+.action-card:focus-visible, input:focus-visible, textarea:focus-visible {
+  outline: 2px solid #f5a623; outline-offset: 2px;
+}
+.environment { color: #f5a623; border-color: #6b512a; background: #292218; }
+.security-note { border-color: #6b512a; background: #292218; }
+.security-note strong { color: #f5a623; }
+.live-tag, .status-badge { color: #3ecf8e; }
+.live-tag { border-color: #285d4c; background: #172b22; }
+.status-badge { background: #19352a; }
+.chat-message.user { background: #20352a; }
+.chat-message.ai { background: #202421; }
+.chat-input-area textarea:focus, input:focus { border-color: #3ecf8e; }
+@media (max-width: 700px) {
+  .sidebar { background: #141614; }
+  .main-content { padding-bottom: 20px; }
+}
