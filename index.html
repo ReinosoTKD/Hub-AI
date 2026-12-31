@@ -1,0 +1,350 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#10131c">
+  <title>AI HUB — Developer Console</title>
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+
+  <div class="app-shell">
+
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-icon">✦</div>
+        <div>
+          <h2>AI HUB</h2>
+          <span>Developer Console</span>
+        </div>
+      </div>
+
+      <div class="nav-label">WORKSPACE</div>
+
+      <nav>
+        <button class="nav-item active" data-page="dashboard">▦ Dashboard</button>
+        <button class="nav-item" data-page="playground">✧ Playground</button>
+        <button class="nav-item" data-page="providers">◈ AI Providers</button>
+        <button class="nav-item" data-page="logs">≡ Usage & Logs</button>
+      </nav>
+
+      <div class="nav-label settings-label">SYSTEM</div>
+
+      <nav>
+        <button class="nav-item" data-page="settings">⚙ Settings</button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="connection-indicator">
+          <span class="status-dot"></span>
+          <span>AI HUB Interface</span>
+        </div>
+        <button id="logoutBtn" class="logout-btn">Cerrar sesión</button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+
+      <header class="topbar">
+        <div>
+          <div class="breadcrumb">Workspace / <span id="breadcrumb">Dashboard</span></div>
+          <h1 id="pageTitle">Dashboard</h1>
+        </div>
+
+        <div class="top-actions">
+          <span class="environment">DEVELOPMENT</span>
+          <div class="avatar" id="userAvatar">A</div>
+        </div>
+      </header>
+
+      <section id="authPanel" class="auth-panel hidden">
+        <div class="auth-card">
+          <div class="brand-icon">✦</div>
+          <h2>Acceso a AI HUB</h2>
+          <p>Inicia sesión para acceder a tu entorno de desarrollo.</p>
+
+          <form id="loginForm">
+            <label for="email">Correo electrónico</label>
+            <input id="email" type="email" placeholder="developer@example.com" required>
+
+            <label for="password">Contraseña</label>
+            <input id="password" type="password" placeholder="Tu contraseña" required>
+
+            <button class="primary-btn full-width" type="submit">Iniciar sesión</button>
+          </form>
+
+          <p id="authMessage" class="message"></p>
+        </div>
+      </section>
+
+      <div id="application">
+
+        <!-- DASHBOARD -->
+        <section class="page" id="dashboard">
+
+          <div class="welcome-row">
+            <div>
+              <h2>System overview</h2>
+              <p>Estado general de tu infraestructura de inteligencia artificial.</p>
+            </div>
+            <span class="live-tag">● SYSTEM ONLINE</span>
+          </div>
+
+          <div class="stats-grid">
+            <article class="stat-card">
+              <span>AI PROVIDERS</span>
+              <strong>01</strong>
+              <small>Proveedor inicial configurado</small>
+            </article>
+
+            <article class="stat-card">
+              <span>ACTIVE MODEL</span>
+              <strong class="model-name">Gemini</strong>
+              <small>gemini-2.5-flash</small>
+            </article>
+
+            <article class="stat-card">
+              <span>REQUESTS THIS SESSION</span>
+              <strong id="requestCount">0</strong>
+              <small>Solicitudes desde esta sesión</small>
+            </article>
+
+            <article class="stat-card">
+              <span>BACKEND</span>
+              <strong class="online-text">Ready</strong>
+              <small>Supabase Edge Functions</small>
+            </article>
+          </div>
+
+          <div class="content-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Infrastructure</h3>
+                  <p>Componentes principales del sistema</p>
+                </div>
+                <span class="live-tag">MONITORING</span>
+              </div>
+
+              <div class="infrastructure-row">
+                <div class="infra-icon">W</div>
+                <div class="infra-info">
+                  <strong>AI HUB Web</strong>
+                  <small>Frontend application</small>
+                </div>
+                <span class="status-badge">Interface</span>
+              </div>
+
+              <div class="infrastructure-row">
+                <div class="infra-icon">S</div>
+                <div class="infra-info">
+                  <strong>Supabase</strong>
+                  <small>Authentication & backend</small>
+                </div>
+                <span class="status-badge">Connected config</span>
+              </div>
+
+              <div class="infrastructure-row">
+                <div class="infra-icon">G</div>
+                <div class="infra-info">
+                  <strong>Google Gemini</strong>
+                  <small>gemini-2.5-flash</small>
+                </div>
+                <span class="status-badge">Configured</span>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <div>
+                  <h3>Quick actions</h3>
+                  <p>Accesos rápidos</p>
+                </div>
+              </div>
+
+              <button class="action-card" data-go="playground">
+                <span>✧</span>
+                <div>
+                  <strong>Open Playground</strong>
+                  <small>Probar el modelo de IA</small>
+                </div>
+                <b>→</b>
+              </button>
+
+              <button class="action-card" data-go="providers">
+                <span>◈</span>
+                <div>
+                  <strong>Manage providers</strong>
+                  <small>Consultar proveedores</small>
+                </div>
+                <b>→</b>
+              </button>
+            </article>
+          </div>
+
+        </section>
+
+        <!-- PLAYGROUND -->
+        <section class="page hidden" id="playground">
+
+          <div class="welcome-row">
+            <div>
+              <h2>AI Playground</h2>
+              <p>Experimenta con modelos de inteligencia artificial.</p>
+            </div>
+            <span class="live-tag">EXPERIMENTAL</span>
+          </div>
+
+          <div class="playground-panel panel">
+            <div class="chat-toolbar">
+              <div>
+                <span class="toolbar-label">PROVIDER</span>
+                <strong>Google Gemini</strong>
+              </div>
+              <div>
+                <span class="toolbar-label">MODEL</span>
+                <strong>gemini-2.5-flash</strong>
+              </div>
+              <button id="clearChat" class="secondary-btn">Limpiar chat</button>
+            </div>
+
+            <div id="chatMessages" class="chat-messages">
+              <div class="welcome-message">
+                <div class="welcome-symbol">✦</div>
+                <h2>AI HUB Playground</h2>
+                <p>Envía tu primer mensaje para comenzar a probar Gemini.</p>
+              </div>
+            </div>
+
+            <form id="chatForm" class="chat-input-area">
+              <textarea
+                id="prompt"
+                placeholder="Escribe un mensaje para Gemini..."
+                rows="2"
+                maxlength="20000"
+                required
+              ></textarea>
+              <div class="chat-input-footer">
+                <span>Google Gemini · Secure API Gateway</span>
+                <button id="sendBtn" class="primary-btn" type="submit">
+                  Enviar ↗
+                </button>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- PROVIDERS -->
+        <section class="page hidden" id="providers">
+          <div class="welcome-row">
+            <div>
+              <h2>AI Providers</h2>
+              <p>Administración de proveedores y modelos de IA.</p>
+            </div>
+          </div>
+
+          <article class="provider-card panel">
+            <div class="provider-logo">G</div>
+            <div class="provider-details">
+              <h3>Google AI — Gemini</h3>
+              <p>Proveedor de modelos generativos de Google.</p>
+              <div class="provider-meta">
+                <span>gemini-2.5-flash</span>
+                <span>API Key: Supabase Vault</span>
+              </div>
+            </div>
+            <span class="status-badge">Configured</span>
+          </article>
+
+          <div class="panel notice-panel">
+            <h3>Provider management</h3>
+            <p>
+              Esta primera versión utiliza Google Gemini. La incorporación
+              de nuevos proveedores se realizará desde el backend seguro.
+            </p>
+          </div>
+        </section>
+
+        <!-- LOGS -->
+        <section class="page hidden" id="logs">
+          <div class="welcome-row">
+            <div>
+              <h2>Usage & Logs</h2>
+              <p>Actividad registrada durante la sesión actual.</p>
+            </div>
+          </div>
+
+          <article class="panel">
+            <div class="panel-heading">
+              <h3>Request history</h3>
+              <span class="toolbar-label">LOCAL SESSION</span>
+            </div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>TIME</th>
+                    <th>PROVIDER</th>
+                    <th>MODEL</th>
+                    <th>STATUS</th>
+                  </tr>
+                </thead>
+                <tbody id="logsBody">
+                  <tr>
+                    <td colspan="4" class="empty-table">Todavía no hay solicitudes.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </article>
+        </section>
+
+        <!-- SETTINGS -->
+        <section class="page hidden" id="settings">
+          <div class="welcome-row">
+            <div>
+              <h2>System settings</h2>
+              <p>Configuración de la conexión de AI HUB.</p>
+            </div>
+          </div>
+
+          <article class="panel settings-panel">
+            <h3>Supabase connection</h3>
+            <p>Configuración pública del proyecto para el frontend.</p>
+
+            <label for="projectUrl">Supabase Project URL</label>
+            <input id="projectUrl" type="url">
+
+            <label for="anonKey">Supabase Publishable / Anon Key</label>
+            <input id="anonKey" type="password" placeholder="sb_publishable_...">
+
+            <button id="saveConfig" class="primary-btn">Guardar configuración</button>
+            <p id="settingsMessage" class="message"></p>
+
+            <div class="security-note">
+              <strong>Security notice</strong>
+              <p>
+                Solo debes colocar aquí la clave pública de Supabase.
+                Nunca introduzcas una service_role key, secret key ni
+                la clave de Google Gemini.
+              </p>
+            </div>
+          </article>
+        </section>
+
+      </div>
+
+      <footer class="footer">
+        <span>AI HUB · Developer Console</span>
+        <span>Version 1.0.0</span>
+      </footer>
+
+    </main>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
