@@ -23,8 +23,8 @@ $("currentDate").textContent=new Intl.DateTimeFormat("es-EC",{dateStyle:"medium"
 
 function setAuthTab(tab){const signup=tab==="signup";$("loginForm").classList.toggle("hidden",signup);$("signupForm").classList.toggle("hidden",!signup);document.querySelectorAll(".auth-tab").forEach(el=>el.classList.toggle("active",el.dataset.authTab===tab));$("authHeading").textContent=signup?"Crear cuenta":"Inicia sesión";$("authSubtitle").textContent=signup?"Regístrate para crear tu espacio de trabajo de AI HUB.":"Accede a tu espacio de trabajo de AI HUB.";$("authMessage").textContent=""}
 document.querySelectorAll("[data-auth-tab]").forEach(el=>el.addEventListener("click",()=>setAuthTab(el.dataset.authTab)));
-function showAuth(message="",tab){$("authPanel").classList.remove("hidden");setAuthTab(tab||"login");$("authTabs").classList.remove("hidden");$("authMessage").textContent=message}
-function hideAuth(){$("authPanel").classList.add("hidden")}
+function showAuth(message="",tab){$("authPanel").classList.remove("hidden");$("authPanel").classList.add("auth-mode");setAuthTab(tab||"login");$("authTabs").classList.remove("hidden");$("authMessage").textContent=message}
+function hideAuth(){$("authPanel").classList.add("hidden");$("authPanel").classList.remove("auth-mode")}
 function updateUser(session){const email=session.user.email||"AI HUB";$("userAvatar").textContent=email.slice(0,1).toUpperCase();$("userAvatar").title=email}
 let authListenerRegistered=false;
 async function checkSession(){if(!initializeSupabase()){showAuth("No se pudo inicializar el servicio de acceso. Recarga la página o contacta con soporte.","login");return}try{const{data:{session},error}=await supabase.auth.getSession();if(error)throw error;currentSession=session;if(session){hideAuth();updateUser(session)}else showAuth("Inicia sesión o crea una cuenta para continuar.","login");if(!authListenerRegistered){authListenerRegistered=true;supabase.auth.onAuthStateChange((_event,next)=>{currentSession=next;if(next){hideAuth();updateUser(next)}else showAuth("Tu sesión está cerrada.","login")})}}catch(error){showAuth("No se pudo conectar con el servicio de acceso: "+error.message,"login")}}
@@ -55,7 +55,7 @@ function renderApiKeys(keys){
     info.append(name,meta,usage);
     const actions=document.createElement("div");actions.className="api-key-actions";
     const state=document.createElement("span");state.className="api-key-state "+(item.revoked_at?"revoked":"active");state.textContent=item.revoked_at?"REVOKED":"ACTIVE";actions.append(state);
-    if(!item.revoked_at){const revoke=document.createElement("button");revoke.className="secondary-btn revoke-key-btn";revoke.type="button";revoke.textContent="Revoke";revoke.addEventListener("click",async()=>{if(!confirm("¿Revocar esta API Key? Las aplicaciones que la usan dejarán de funcionar."))return;revoke.disabled=true;try{await callKeyManagement({action:"keys.revoke",id:item.id});await loadApiKeys()}catch(e){alert(e.message)}finally{revoke.disabled=false}});actions.append(revoke)}
+    if(!item.revoked_at){const revoke=document.createElement("button");revoke.className="secondary-btn revoke-key-btn";revoke.type="button";revoke.textContent="Revoke";revoke.addEventListener("click",async()=>{if(!(await askConfirm("¿Revocar esta API Key?","Las aplicaciones que la usan dejarán de funcionar.")))return;revoke.disabled=true;try{await callKeyManagement({action:"keys.revoke",id:item.id});await loadApiKeys()}catch(e){toast(e.message)}finally{revoke.disabled=false}});actions.append(revoke)}
     row.append(info,actions);host.append(row);
   });
 }
@@ -66,7 +66,7 @@ async function loadApiKeys(){
 $("createApiKeyForm").addEventListener("submit",async event=>{
   event.preventDefault();const button=$("createApiKeyBtn");button.disabled=true;button.textContent="Creating...";
   try{const result=await callKeyManagement({action:"keys.create",name:$("apiKeyName").value.trim()});$("newApiKeyValue").textContent=result.api_key;$("newApiKeyBox").classList.remove("hidden");await loadApiKeys()}
-  catch(error){alert(error.message)}finally{button.disabled=false;button.innerHTML='Create API Key <span>↗</span>'}
+  catch(error){toast(error.message)}finally{button.disabled=false;button.innerHTML='Create API Key <span>↗</span>'}
 });
 $("copyNewApiKey").addEventListener("click",async()=>{const value=$("newApiKeyValue").textContent;try{await navigator.clipboard.writeText(value);$("copyNewApiKey").textContent="Copied"}catch{$("copyNewApiKey").textContent="Copy failed"}});
 $("refreshApiKeys").addEventListener("click",loadApiKeys);
@@ -94,3 +94,15 @@ const config=getConfig();$("projectUrl").value=config.url;$("anonKey").value=con
 $("saveConfig").addEventListener("click",async()=>{const url=$("projectUrl").value.trim(),key=$("anonKey").value.trim();try{const parsed=new URL(url);if(parsed.protocol!=="https:"||!key)throw new Error("Introduce una URL HTTPS y una clave pública.");localStorage.setItem(CONFIG_KEY,JSON.stringify({url:parsed.origin,key}));initializeSupabase();$("settingsMessage").textContent="Configuración guardada. Verificando sesión...";await checkSession();$("settingsMessage").textContent="Configuración aplicada."}catch(error){$("settingsMessage").textContent=error.message}});
 $("recheckConnection").addEventListener("click",checkSession);
 navigate("dashboard");renderLogs();updateMetrics();checkSession();
+function toast(message){const region=$("toastRegion");if(!region)return;const item=document.createElement("div");item.className="toast";item.textContent=message;region.append(item);setTimeout(()=>item.remove(),3500)}
+function askConfirm(title,message){return new Promise(resolve=>{const modal=$("confirmModal");$("confirmTitle").textContent=title;$("confirmMessage").textContent=message;modal.classList.remove("hidden");const finish=value=>{modal.classList.add("hidden");$("confirmAccept").removeEventListener("click",yes);$("confirmCancel").removeEventListener("click",no);resolve(value)};const yes=()=>finish(true),no=()=>finish(false);$("confirmAccept").addEventListener("click",yes);$("confirmCancel").addEventListener("click",no)})}
+const landingSnippets={
+javascript:'const response = await fetch(AI_HUB_ENDPOINT, {\n  method: "POST",\n  headers: {\n    "Content-Type": "application/json",\n    "x-ai-hub-key": process.env.AI_HUB_API_KEY\n  },\n  body: JSON.stringify({\n    provider: "google",\n    model: "auto",\n    message: "Hola, AI HUB"\n  })\n});',
+python:'response = requests.post(\n    AI_HUB_ENDPOINT,\n    headers={"x-ai-hub-key": os.environ["AI_HUB_API_KEY"]},\n    json={"provider": "google", "model": "auto", "message": "Hola, AI HUB"}\n)',
+curl:'curl -X POST "$AI_HUB_ENDPOINT" \\\n  -H "Content-Type: application/json" \\\n  -H "x-ai-hub-key: $AI_HUB_API_KEY" \\\n  -d \'{"provider":"google","model":"auto","message":"Hola, AI HUB"}\''
+};
+document.querySelectorAll("[data-code-tab]").forEach(tab=>tab.addEventListener("click",()=>{const key=tab.dataset.codeTab;document.querySelectorAll("[data-code-tab]").forEach(el=>{el.classList.toggle("active",el===tab);el.setAttribute("aria-selected",String(el===tab))});$("landingCode").textContent=landingSnippets[key]}));
+document.querySelectorAll("[data-copy-target]").forEach(button=>button.addEventListener("click",async()=>{const target=$(button.dataset.copyTarget);try{await navigator.clipboard.writeText(target.textContent);button.textContent="Copiado ✓";setTimeout(()=>button.textContent="Copiar código",1800)}catch{toast("No se pudo copiar el código.")}}));
+let recoveryMode=false;
+if(supabase){supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuth("Define una nueva contraseña para tu cuenta.","signup");$("authHeading").textContent="Restablecer contraseña";$("authSubtitle").textContent="Elige una contraseña nueva y segura.";$("loginForm").classList.add("hidden");$("signupForm").classList.remove("hidden");$("authTabs").classList.add("hidden");$("signupEmail").classList.add("hidden");$("signupPassword").setAttribute("autocomplete","new-password");$("signupForm").querySelector("button[type=submit] span").textContent="Guardar nueva contraseña"}})}
+$("signupForm").addEventListener("submit",async event=>{if(!recoveryMode)return;event.preventDefault();event.stopImmediatePropagation();const password=$("signupPassword").value,button=$("signupForm").querySelector("button[type=submit]");button.disabled=true;try{const{error}=await supabase.auth.updateUser({password});if(error)throw error;recoveryMode=false;toast("Contraseña actualizada correctamente.");$("signupPassword").value="";hideAuth()}catch(error){$("authMessage").textContent=error.message}finally{button.disabled=false}},true);
