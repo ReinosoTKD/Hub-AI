@@ -11,7 +11,7 @@ const getConfig=()=>{try{const saved=JSON.parse(localStorage.getItem(CONFIG_KEY)
 const getEdgeFunctionUrl=()=>getConfig().url+"/functions/v1/ai-hub";
 function initializeSupabase(){const config=getConfig();if(!config.key){supabase=null;return false}supabase=createClient(config.url,config.key);return true}
 
-const titles={dashboard:"Overview",playground:"Playground",providers:"AI Providers",apiKeys:"API Keys",logs:"Request logs",settings:"Settings"};
+const titles={dashboard:"Overview",playground:"Playground",providers:"AI Providers",apiKeys:"API Keys",logs:"Request logs",plans:"Planes",settings:"Settings"};
 function navigate(page){if(!titles[page])return;document.querySelectorAll(".page").forEach(el=>el.classList.add("hidden"));const target=$(page);if(!target)return;target.classList.remove("hidden");document.querySelectorAll(".nav-item").forEach(el=>el.classList.toggle("active",el.dataset.page===page));$("breadcrumb").textContent=titles[page];$("sidebar").classList.remove("mobile-open");if(page==="dashboard")requestAnimationFrame(drawChart);if(page==="apiKeys")loadApiKeys();window.scrollTo({top:0,behavior:"smooth"})}
 document.querySelectorAll(".nav-item").forEach(el=>el.addEventListener("click",()=>navigate(el.dataset.page)));
 document.querySelectorAll("[data-go]").forEach(el=>el.addEventListener("click",()=>navigate(el.dataset.go)));
@@ -25,7 +25,7 @@ function setAuthTab(tab){const signup=tab==="signup";$("loginForm").classList.to
 document.querySelectorAll("[data-auth-tab]").forEach(el=>el.addEventListener("click",()=>{$("authPanel").classList.add("auth-mode");setAuthTab(el.dataset.authTab);$("authPanel").scrollTo({top:0,behavior:"smooth"})}));
 function showAuth(message="",tab){$("authPanel").classList.remove("hidden");$("authPanel").classList.remove("auth-mode");setAuthTab(tab||"login");$("authTabs").classList.remove("hidden");$("authMessage").textContent=message}
 function hideAuth(){$("authPanel").classList.add("hidden");$("authPanel").classList.remove("auth-mode")}
-function updateUser(session){const email=session.user.email||"AI HUB";$("userAvatar").textContent=email.slice(0,1).toUpperCase();$("userAvatar").title=email}
+function updateUser(session){const email=session.user.email||"Cuenta";$("userAvatar").textContent=email.slice(0,1).toUpperCase();$("userAvatar").title=email;$("profileEmail").textContent=email}
 let authListenerRegistered=false;
 async function checkSession(){if(!initializeSupabase()){showAuth("No se pudo inicializar el servicio de acceso. Recarga la página o contacta con soporte.","login");return}try{const{data:{session},error}=await supabase.auth.getSession();if(error)throw error;currentSession=session;if(session){hideAuth();updateUser(session)}else showAuth("Inicia sesión o crea una cuenta para continuar.","login");if(!authListenerRegistered){authListenerRegistered=true;supabase.auth.onAuthStateChange((_event,next)=>{currentSession=next;if(next){hideAuth();updateUser(next)}else showAuth("Tu sesión está cerrada.","login")})}}catch(error){showAuth("No se pudo conectar con el servicio de acceso: "+error.message,"login")}}
 $("togglePassword").addEventListener("click",()=>{const input=$("password");const visible=input.type==="password";input.type=visible?"text":"password";$("togglePassword").textContent=visible?"Ocultar":"Mostrar"});
@@ -90,9 +90,14 @@ $("clearChat").addEventListener("click",()=>{$("chatMessages").innerHTML='<div c
 function bindSuggestions(){document.querySelectorAll("[data-prompt]").forEach(button=>button.addEventListener("click",()=>{$("prompt").value=button.dataset.prompt;$("prompt").focus()}))}
 bindSuggestions();$("prompt").addEventListener("keydown",event=>{if(event.key==="Enter"&&!event.shiftKey){event.preventDefault();$("chatForm").requestSubmit()}});
 
-const config=getConfig();$("projectUrl").value=config.url;$("anonKey").value=config.key;
-$("saveConfig").addEventListener("click",async()=>{const url=$("projectUrl").value.trim(),key=$("anonKey").value.trim();try{const parsed=new URL(url);if(parsed.protocol!=="https:"||!key)throw new Error("Introduce una URL HTTPS y una clave pública.");localStorage.setItem(CONFIG_KEY,JSON.stringify({url:parsed.origin,key}));initializeSupabase();$("settingsMessage").textContent="Configuración guardada. Verificando sesión...";await checkSession();$("settingsMessage").textContent="Configuración aplicada."}catch(error){$("settingsMessage").textContent=error.message}});
+$("settingsMessage").textContent="La conexión se configura de forma segura fuera de esta pantalla.";
 $("recheckConnection").addEventListener("click",checkSession);
+$("userAvatar").addEventListener("click",()=>{const menu=$("profileMenu"),open=menu.classList.contains("hidden");menu.classList.toggle("hidden",!open);$("userAvatar").setAttribute("aria-expanded",String(open))});
+$("closeProfileMenu").addEventListener("click",()=>{$("profileMenu").classList.add("hidden");$("userAvatar").setAttribute("aria-expanded","false")});
+$("openPlans").addEventListener("click",()=>{$("profileMenu").classList.add("hidden");$("userAvatar").setAttribute("aria-expanded","false");navigate("plans")});
+$("profileLogout").addEventListener("click",()=>$("logoutBtn").click());
+document.addEventListener("click",event=>{if(!event.target.closest(".profile-wrap")){$("profileMenu").classList.add("hidden");$("userAvatar").setAttribute("aria-expanded","false")}});
+$("plusPlanButton").addEventListener("click",()=>toast("La contratación de Plus todavía no está disponible."));
 navigate("dashboard");renderLogs();updateMetrics();checkSession();
 function toast(message){const region=$("toastRegion");if(!region)return;const item=document.createElement("div");item.className="toast";item.textContent=message;region.append(item);setTimeout(()=>item.remove(),3500)}
 function askConfirm(title,message){return new Promise(resolve=>{const modal=$("confirmModal");$("confirmTitle").textContent=title;$("confirmMessage").textContent=message;modal.classList.remove("hidden");const finish=value=>{modal.classList.add("hidden");$("confirmAccept").removeEventListener("click",yes);$("confirmCancel").removeEventListener("click",no);resolve(value)};const yes=()=>finish(true),no=()=>finish(false);$("confirmAccept").addEventListener("click",yes);$("confirmCancel").addEventListener("click",no)})}
