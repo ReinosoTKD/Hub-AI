@@ -7,7 +7,7 @@ const EMAIL_KEY="ai_hub_remembered_email";
 let supabase=null,currentSession=null,requestHistory=[],activeChart="requests";
 
 const $=id=>document.getElementById(id);
-const getConfig=()=>{try{const saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");const key=!saved.key||saved.key==="sb_publishable__j1eLaQLD9L4tuncbbAyOA_UX4"?DEFAULT_SUPABASE_KEY:saved.key;return{url:saved.url||DEFAULT_SUPABASE_URL,key}}catch{return{url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}}};
+const getConfig=()=>{try{localStorage.setItem(CONFIG_KEY,JSON.stringify({url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}))}catch{}return{url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}};
 const getEdgeFunctionUrl=()=>getConfig().url+"/functions/v1/ai-hub";
 function initializeSupabase(){const config=getConfig();if(!config.key){supabase=null;return false}supabase=createClient(config.url,config.key);return true}
 
