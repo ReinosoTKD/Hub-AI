@@ -14,3 +14,5 @@
 
 /* Streaming toggle */
 .stream-control{min-width:112px;align-content:center}.stream-toggle-wrap{display:flex;align-items:center;gap:8px;color:#b8c9bd;font:11px var(--font)!important;letter-spacing:0!important}.stream-toggle-wrap input{width:16px;height:16px;accent-color:#3ecf8e}.stream-toggle-wrap span{font-size:11px}
+
+.memory-row{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;padding:12px 0;border-top:1px solid var(--border,#29312d)}.memory-row span{font-size:13px;line-height:1.55;overflow-wrap:anywhere}.memory-row button{flex:0 0 auto}
