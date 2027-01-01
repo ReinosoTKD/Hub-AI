@@ -1,13 +1,13 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const DEFAULT_SUPABASE_URL="https://qeanytjjqqzsmlhabonk.supabase.co";
-const DEFAULT_SUPABASE_KEY="sb_publishable__j1eLaQLD9L4tuncbbAyOA_UX4";
+const DEFAULT_SUPABASE_KEY="sb_publishable__j1eLaQLD9L4tuncbbAyOA_UX4HLXnO";
 const CONFIG_KEY="ai_hub_public_config";
 const EMAIL_KEY="ai_hub_remembered_email";
 let supabase=null,currentSession=null,requestHistory=[],activeChart="requests";
 
 const $=id=>document.getElementById(id);
-const getConfig=()=>{try{const saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");return{url:saved.url||DEFAULT_SUPABASE_URL,key:saved.key||DEFAULT_SUPABASE_KEY}}catch{return{url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}}};
+const getConfig=()=>{try{const saved=JSON.parse(localStorage.getItem(CONFIG_KEY)||"{}");const key=!saved.key||saved.key==="sb_publishable__j1eLaQLD9L4tuncbbAyOA_UX4"?DEFAULT_SUPABASE_KEY:saved.key;return{url:saved.url||DEFAULT_SUPABASE_URL,key}}catch{return{url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}}};
 const getEdgeFunctionUrl=()=>getConfig().url+"/functions/v1/ai-hub";
 function initializeSupabase(){const config=getConfig();if(!config.key){supabase=null;return false}supabase=createClient(config.url,config.key);return true}
 
