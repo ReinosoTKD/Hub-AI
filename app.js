@@ -5,6 +5,8 @@ const DEFAULT_SUPABASE_KEY="sb_publishable__j1eLaQLD9L4tuncbbAyOA_UX4HLXnO";
 const CONFIG_KEY="ai_hub_public_config";
 const EMAIL_KEY="ai_hub_remembered_email";
 let supabase=null,currentSession=null,requestHistory=[],activeChart="requests";
+let recoveryMode=false;
+let recoveryListenerRegistered=false;
 
 const $=id=>document.getElementById(id);
 const getConfig=()=>{try{localStorage.setItem(CONFIG_KEY,JSON.stringify({url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}))}catch{}return{url:DEFAULT_SUPABASE_URL,key:DEFAULT_SUPABASE_KEY}};
@@ -27,6 +29,9 @@ function showAuth(message="",tab){$("authPanel").classList.remove("hidden");$("a
 function hideAuth(){$("authPanel").classList.add("hidden");$("authPanel").classList.remove("auth-mode")}
 function updateUser(session){const email=session.user.email||"Cuenta";$("userAvatar").textContent=email.slice(0,1).toUpperCase();$("userAvatar").title=email;$("profileEmail").textContent=email}
 let authListenerRegistered=false;
+
+// Initialize before registering UI handlers so mobile browsers cannot race auth setup.
+initializeSupabase();
 async function checkSession(){if(!initializeSupabase()){showAuth("No se pudo inicializar el servicio de acceso. Recarga la página o contacta con soporte.","login");return}try{const{data:{session},error}=await supabase.auth.getSession();if(error)throw error;currentSession=session;if(session){hideAuth();updateUser(session)}else showAuth("Inicia sesión o crea una cuenta para continuar.","login");if(!authListenerRegistered){authListenerRegistered=true;supabase.auth.onAuthStateChange((_event,next)=>{currentSession=next;if(next){hideAuth();updateUser(next)}else showAuth("Tu sesión está cerrada.","login")})}}catch(error){showAuth("No se pudo conectar con el servicio de acceso: "+error.message,"login")}}
 $("togglePassword").addEventListener("click",()=>{const input=$("password");const visible=input.type==="password";input.type=visible?"text":"password";$("togglePassword").textContent=visible?"Ocultar":"Mostrar"});
 const remembered=localStorage.getItem(EMAIL_KEY);if(remembered){$("email").value=remembered;$("rememberEmail").checked=true}
@@ -132,6 +137,5 @@ curl:'curl -X POST "$AI_HUB_ENDPOINT" \\\n  -H "Content-Type: application/json" 
 };
 document.querySelectorAll("[data-code-tab]").forEach(tab=>tab.addEventListener("click",()=>{const key=tab.dataset.codeTab;document.querySelectorAll("[data-code-tab]").forEach(el=>{el.classList.toggle("active",el===tab);el.setAttribute("aria-selected",String(el===tab))});$("landingCode").textContent=landingSnippets[key]}));
 document.querySelectorAll("[data-copy-target]").forEach(button=>button.addEventListener("click",async()=>{const target=$(button.dataset.copyTarget);try{await navigator.clipboard.writeText(target.textContent);button.textContent="Copiado ✓";setTimeout(()=>button.textContent="Copiar código",1800)}catch{toast("No se pudo copiar el código.")}}));
-let recoveryMode=false;
-if(supabase){supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuth("Define una nueva contraseña para tu cuenta.","signup");$("authPanel").classList.add("auth-mode");$("authHeading").textContent="Restablecer contraseña";$("authSubtitle").textContent="Elige una contraseña nueva y segura.";$("loginForm").classList.add("hidden");$("signupForm").classList.remove("hidden");$("authTabs").classList.add("hidden");$("signupEmail").classList.add("hidden");$("signupPassword").setAttribute("autocomplete","new-password");$("signupForm").querySelector("button[type=submit] span").textContent="Guardar nueva contraseña"}})}
+if(supabase&&!recoveryListenerRegistered){recoveryListenerRegistered=true;supabase.auth.onAuthStateChange((event)=>{if(event==="PASSWORD_RECOVERY"){recoveryMode=true;showAuth("Define una nueva contraseña para tu cuenta.","signup");$("authPanel").classList.add("auth-mode");$("authHeading").textContent="Restablecer contraseña";$("authSubtitle").textContent="Elige una contraseña nueva y segura.";$("loginForm").classList.add("hidden");$("signupForm").classList.remove("hidden");$("authTabs").classList.add("hidden");$("signupEmail").classList.add("hidden");$("signupPassword").setAttribute("autocomplete","new-password");$("signupForm").querySelector("button[type=submit] span").textContent="Guardar nueva contraseña"}})}
 $("signupForm").addEventListener("submit",async event=>{if(!recoveryMode)return;event.preventDefault();event.stopImmediatePropagation();const password=$("signupPassword").value,button=$("signupForm").querySelector("button[type=submit]");button.disabled=true;try{const{error}=await supabase.auth.updateUser({password});if(error)throw error;recoveryMode=false;toast("Contraseña actualizada correctamente.");$("signupPassword").value="";hideAuth()}catch(error){$("authMessage").textContent=error.message}finally{button.disabled=false}},true);
