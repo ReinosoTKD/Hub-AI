@@ -145,6 +145,22 @@ const savedLanguage=(()=>{try{return localStorage.getItem(LANGUAGE_KEY)==="en"?"
 applyLanguage(savedLanguage);
 $("languageSelect").addEventListener("change",event=>applyLanguage(event.target.value));
 
+
+async function memoryAction(action,id){
+ if(!currentSession)throw new Error("Inicia sesión para administrar tu memoria.");
+ const {data:{session}}=await supabase.auth.getSession();if(!session)throw new Error("Tu sesión ha expirado.");
+ const response=await fetch(getEdgeFunctionUrl(),{method:"POST",headers:{"Content-Type":"application/json","Authorization":"Bearer "+session.access_token,"apikey":getConfig().key},body:JSON.stringify({action,...(id?{id}:{})})});
+ const result=await response.json();if(!response.ok||!result.success)throw new Error(result.error||"No se pudo completar la acción.");return result;
+}
+async function refreshMemory(){
+ const box=$("memoryManager");if(!box)return;box.textContent="Cargando memoria...";
+ try{const result=await memoryAction("memory.list");box.innerHTML="";if(!result.memories.length){box.textContent="Todavía no hay recuerdos guardados. AI HUB guardará algunos datos cuando indiques claramente que los recuerde.";return;}
+ result.memories.forEach(item=>{const row=document.createElement("div");row.className="memory-row";const content=document.createElement("span");content.textContent=item.content;const remove=document.createElement("button");remove.type="button";remove.className="secondary-btn";remove.textContent="Eliminar";remove.addEventListener("click",async()=>{try{await memoryAction("memory.delete",item.id);await refreshMemory()}catch(error){toast(error.message)}});row.append(content,remove);box.append(row)});
+ }catch(error){box.textContent=error.message}
+}
+$("refreshMemory")?.addEventListener("click",refreshMemory);
+$("clearMemory")?.addEventListener("click",async()=>{const confirmed=await askConfirm("Borrar memoria","Se eliminarán los recuerdos guardados de tu cuenta. Las conversaciones permanecerán guardadas.");if(!confirmed)return;try{await memoryAction("memory.clear");await refreshMemory();toast("Memoria borrada.")}catch(error){toast(error.message)}});
+
 $("settingsMessage").textContent="La conexión se configura de forma segura fuera de esta pantalla.";
 $("recheckConnection").addEventListener("click",checkSession);
 $("userAvatar").addEventListener("click",()=>{const menu=$("profileMenu"),open=menu.classList.contains("hidden");menu.classList.toggle("hidden",!open);$("userAvatar").setAttribute("aria-expanded",String(open))});
