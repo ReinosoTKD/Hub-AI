@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#101110">
+  <meta name="theme-color" content="#050605">
   <title>AI HUB — Console</title>
   <link rel="stylesheet" href="./styles.css">
 </head>
@@ -11,26 +11,14 @@
   <section id="authPanel" class="auth-screen hidden" aria-label="Acceso a AI HUB">
     <div class="auth-layout">
       <aside class="auth-aside">
-        <div class="wordmark"><span class="wordmark-mark">AI</span><span>HUB</span></div>
-        <div class="auth-aside-copy">
-          <span class="eyebrow">YOUR AI INFRASTRUCTURE</span>
-          <h1>One gateway.<br><em>Many possibilities.</em></h1>
-          <p>Un punto de acceso seguro para conectar, probar y administrar tus modelos de inteligencia artificial.</p>
-          <div class="auth-feature-list">
-            <div><span class="feature-check">✓</span><span><b>Secure by design</b><small>Credenciales de proveedores protegidas en Supabase Vault.</small></span></div>
-            <div><span class="feature-check">✓</span><span><b>One API gateway</b><small>Una integración para tus futuros proyectos.</small></span></div>
-            <div><span class="feature-check">✓</span><span><b>Built to scale</b><small>Una base para incorporar más proveedores y modelos.</small></span></div>
-          </div>
-        </div>
-        <div class="auth-aside-foot">AI HUB <span>•</span> DEVELOPER CONSOLE</div>
+        <div class="wordmark"><span class="wordmark-mark">AI</span>HUB</div>
+        <div class="auth-aside-copy"><h1>One gateway.<br><em>Many possibilities.</em></h1><p>Un punto de acceso seguro para conectar, probar y administrar tus modelos de inteligencia artificial.</p></div>
       </aside>
       <main class="auth-main">
-        <div class="auth-mobile-brand"><span class="wordmark-mark">AI</span> HUB</div>
+        <div class="auth-mobile-brand"><span class="wordmark-mark">AI</span>HUB</div>
         <div class="auth-card">
-          <div class="auth-card-top"><span class="eyebrow">WELCOME BACK</span><span class="secure-label"><i></i> SECURE ACCESS</span></div>
           <h2 id="authHeading">Inicia sesión</h2>
           <p class="auth-subtitle" id="authSubtitle">Accede a tu espacio de trabajo de AI HUB.</p>
-          <!-- Auth navigation: login and account creation -->
           <div id="authTabs" class="auth-tabs">
             <button type="button" class="auth-tab active" data-auth-tab="login">Iniciar sesión</button>
             <button type="button" class="auth-tab" data-auth-tab="signup">Crear cuenta</button>
@@ -41,98 +29,78 @@
             <label for="password">Contraseña</label>
             <div class="password-wrap"><input id="password" type="password" placeholder="Tu contraseña" autocomplete="current-password" required><button id="togglePassword" type="button" class="password-toggle" aria-label="Mostrar contraseña">Mostrar</button></div>
             <div class="auth-inline"><label class="remember-option"><input id="rememberEmail" type="checkbox"> Recordar correo</label><button id="forgotPassword" type="button" class="text-button">¿Olvidaste tu contraseña?</button></div>
-            <button class="primary-btn auth-submit" type="submit"><span>Entrar al workspace</span><span>↗</span></button>
+            <button class="primary-btn auth-submit" type="submit"><span>Entrar al workspace</span></button>
           </form>
           <form id="signupForm" class="auth-form hidden">
             <label for="signupEmail">Correo electrónico</label>
             <input id="signupEmail" type="email" placeholder="tu@correo.com" autocomplete="email" required>
             <label for="signupPassword">Contraseña</label>
-            <div class="password-wrap"><input id="signupPassword" type="password" placeholder="Crea una contraseña" autocomplete="new-password" minlength="8" required><button id="toggleSignupPassword" type="button" class="password-toggle" aria-label="Mostrar contraseña">Mostrar</button></div>
-            <p class="field-help">Crea tu cuenta para acceder a tu espacio de trabajo de AI HUB.</p>
-            <button class="primary-btn auth-submit" type="submit"><span>Crear cuenta</span><span>↗</span></button>
+            <div class="password-wrap"><input id="signupPassword" type="password" placeholder="Mínimo 8 caracteres" autocomplete="new-password" minlength="8" required><button id="toggleSignupPassword" type="button" class="password-toggle" aria-label="Mostrar contraseña">Mostrar</button></div>
+            <p></p>
+            <button class="primary-btn auth-submit" type="submit"><span>Crear cuenta</span></button>
           </form>
           <div id="authMessage" class="auth-message" role="status"></div>
-          <div class="auth-card-foot"><span class="tiny-lock">▣</span> Tu sesión se gestiona mediante Supabase Auth.</div>
         </div>
-        <div class="auth-footer">AI HUB <span>·</span> PRIVATE WORKSPACE</div>
       </main>
     </div>
   </section>
 
   <div class="app-shell" id="application">
     <aside class="sidebar" id="sidebar">
-      <div class="sidebar-head">
-        <a class="brand" href="#" aria-label="AI HUB dashboard"><span class="brand-word">AI HUB</span><span class="brand-edition">CONSOLE</span></a>
-        <button id="collapseSidebar" class="icon-button sidebar-collapse" type="button" aria-label="Contraer menú">‹</button>
-      </div>
-      <div class="workspace-switcher"><span class="workspace-symbol">C</span><span class="workspace-copy"><b>CarneAI's Project</b><small>Production workspace</small></span><span class="switch-chevron">⌄</span></div>
-      <div class="nav-label">WORKSPACE</div>
+      <div class="sidebar-head"><a class="brand" href="#"><span class="brand-word">AI HUB</span></a><button id="collapseSidebar" class="icon-button sidebar-collapse" type="button" aria-label="Contraer menú">‹</button></div>
       <nav class="main-nav" aria-label="Navegación principal">
         <button class="nav-item active" data-page="dashboard"><span class="nav-icon">▦</span><span class="nav-text">Overview</span></button>
-        <button class="nav-item" data-page="playground"><span class="nav-icon">⌘</span><span class="nav-text">Playground</span><kbd>G P</kbd></button>
+        <button class="nav-item" data-page="playground"><span class="nav-icon">⌘</span><span class="nav-text">Playground</span></button>
         <button class="nav-item" data-page="providers"><span class="nav-icon">◫</span><span class="nav-text">AI Providers</span></button>
         <button class="nav-item" data-page="apiKeys"><span class="nav-icon">⌁</span><span class="nav-text">API Keys</span></button>
         <button class="nav-item" data-page="logs"><span class="nav-icon">≡</span><span class="nav-text">Request logs</span></button>
-      </nav>
-      <div class="nav-label system-label">CONFIGURATION</div>
-      <nav aria-label="Configuración">
         <button class="nav-item" data-page="settings"><span class="nav-icon">⚙</span><span class="nav-text">Settings</span></button>
       </nav>
-      <div class="sidebar-bottom">
-        <div class="sidebar-status"><span class="status-dot"></span><span><b>Gateway</b><small>Supabase Edge Function</small></span><span class="status-word">READY</span></div>
-        <button id="logoutBtn" class="logout-btn"><span>↪</span> Sign out</button>
-      </div>
+      <div class="sidebar-bottom"><button id="logoutBtn" class="logout-btn">Sign out</button></div>
     </aside>
 
     <main class="main-content">
       <header class="topbar">
         <div class="topbar-left"><button id="mobileMenu" class="icon-button mobile-menu" aria-label="Abrir menú">☰</button><div class="breadcrumb">AI HUB <span>/</span> <b id="breadcrumb">Overview</b></div></div>
-        <div class="top-actions"><span class="environment"><i></i> PRODUCTION</span><button id="helpButton" class="top-link" type="button">Docs <span>↗</span></button><div class="avatar" id="userAvatar" title="Cuenta">A</div></div>
+        <div class="top-actions"><button id="helpButton" class="top-link" type="button">Docs</button><div class="avatar" id="userAvatar" title="Cuenta">A</div></div>
       </header>
-
       <div class="page-container">
         <section class="page" id="dashboard">
-          <div class="page-heading"><div><span class="eyebrow">WORKSPACE OVERVIEW</span><h1>Overview</h1><p>Monitoriza la actividad de tu gateway de inteligencia artificial.</p></div><div class="heading-actions"><span class="date-chip" id="currentDate"></span><button class="primary-btn compact" data-go="playground">New request <span>↗</span></button></div></div>
+          <div class="page-heading"><div><h1>Overview</h1><p>Actividad de tu gateway en esta sesión.</p></div><span class="hidden" id="currentDate"></span><button class="primary-btn" data-go="playground">New request</button></div>
           <div class="stats-grid">
-            <article class="stat-card"><div class="stat-top"><span>TOTAL REQUESTS</span><span class="stat-icon">↗</span></div><strong id="requestCount">0</strong><small>En esta sesión del navegador</small></article>
-            <article class="stat-card"><div class="stat-top"><span>SUCCESS RATE</span><span class="stat-icon">✓</span></div><strong id="successRate">—</strong><small id="successCaption">Sin solicitudes todavía</small></article>
-            <article class="stat-card"><div class="stat-top"><span>AVG. LATENCY</span><span class="stat-icon">◷</span></div><strong id="averageLatency">—</strong><small>Tiempo total de respuesta</small></article>
-            <article class="stat-card"><div class="stat-top"><span>ACTIVE PROVIDERS</span><span class="stat-icon">◫</span></div><strong>02</strong><small>Google Gemini y Groq</small></article>
+            <article class="stat-card"><div class="stat-top"><span>Total requests</span></div><strong id="requestCount">0</strong></article>
+            <article class="stat-card"><div class="stat-top"><span>Success rate</span></div><strong id="successRate">—</strong><small id="successCaption"></small></article>
+            <article class="stat-card"><div class="stat-top"><span>Avg. latency</span></div><strong id="averageLatency">—</strong></article>
+            <article class="stat-card"><div class="stat-top"><span>Active providers</span></div><strong>2</strong></article>
           </div>
-          <div class="dashboard-grid">
-            <article class="panel chart-panel"><div class="panel-heading"><div><h2>Request activity</h2><p>Solicitudes registradas en esta sesión</p></div><div class="chart-controls"><button class="chart-toggle active" data-chart="requests">Requests</button><button class="chart-toggle" data-chart="latency">Latency</button></div></div><div class="chart-summary"><strong id="chartHeadline">0</strong><span id="chartDescription">solicitudes completadas</span></div><div class="chart-wrap"><canvas id="activityChart" aria-label="Gráfica de actividad de solicitudes" role="img"></canvas><div id="chartEmpty" class="chart-empty">La gráfica aparecerá cuando realices tu primera solicitud.</div></div><div class="chart-legend"><span><i class="legend-dot green"></i> Requests</span><span><i class="legend-dot orange"></i> Latency</span><span class="chart-note">Datos locales de esta sesión</span></div></article>
-            <article class="panel health-panel"><div class="panel-heading"><div><h2>Gateway status</h2><p>Componentes configurados</p></div><span class="health-indicator"><i></i> READY</span></div><div class="health-item"><span class="health-symbol">DB</span><div><b>Supabase</b><small>Auth & Edge Functions</small></div><span class="health-state">CONFIGURED</span></div><div class="health-item"><span class="health-symbol">AI</span><div><b>Google Gemini</b><small>Provider via Vault</small></div><span class="health-state">CONFIGURED</span></div><div class="health-item"><span class="health-symbol">GQ</span><div><b>Groq</b><small>Provider via Vault</small></div><span class="health-state">CONFIGURED</span></div><div class="health-item"><span class="health-symbol">API</span><div><b>AI HUB Gateway</b><small>/functions/v1/ai-hub</small></div><span class="health-state">AVAILABLE</span></div><button class="panel-link" data-go="providers">Manage providers <span>→</span></button></article>
-          </div>
-          <div class="bottom-grid"><article class="panel recent-panel"><div class="panel-heading"><div><h2>Recent requests</h2><p>Última actividad de tu sesión</p></div><button class="panel-link" data-go="logs">View all <span>→</span></button></div><div class="table-wrap"><table><thead><tr><th>TIME</th><th>MODEL</th><th>DURATION</th><th>STATUS</th></tr></thead><tbody id="recentBody"><tr><td colspan="4" class="empty-table">Aún no hay actividad. Envía una solicitud desde Playground.</td></tr></tbody></table></div></article><article class="panel quick-panel"><div class="panel-heading"><div><h2>Quick actions</h2><p>Atajos de trabajo</p></div></div><button class="quick-action" data-go="playground"><span class="quick-action-icon">⌘</span><span><b>Open Playground</b><small>Probar solicitudes con Gemini o Groq</small></span><span class="quick-arrow">→</span></button><button class="quick-action" data-go="logs"><span class="quick-action-icon">≡</span><span><b>Inspect request logs</b><small>Revisar resultados y latencias</small></span><span class="quick-arrow">→</span></button><button class="quick-action" data-go="settings"><span class="quick-action-icon">⚙</span><span><b>Project settings</b><small>Configurar conexión de Supabase</small></span><span class="quick-arrow">→</span></button></article></div>
+          <div class="dashboard-grid"><article class="panel"><div class="panel-heading"><h2>Request activity</h2><div class="chart-controls"><button class="chart-toggle active" data-chart="requests">Requests</button><button class="chart-toggle" data-chart="latency">Latency</button></div></div><div class="chart-summary"><strong id="chartHeadline">0</strong><span id="chartDescription">solicitudes completadas</span></div><div class="chart-wrap"><canvas id="activityChart" aria-label="Gráfica de actividad" role="img"></canvas><div id="chartEmpty" class="chart-empty">La gráfica aparecerá con tu primera solicitud.</div></div></article></div>
+          <article class="panel"><div class="panel-heading"><h2>Recent requests</h2><button class="panel-link" data-go="logs">View all</button></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Model</th><th>Duration</th><th>Status</th></tr></thead><tbody id="recentBody"></tbody></table></div></article>
         </section>
 
         <section class="page hidden" id="playground">
-          <div class="page-heading"><div><span class="eyebrow">MODEL TESTING</span><h1>Playground</h1><p>Envía prompts al gateway y observa la respuesta del modelo.</p></div><span class="live-tag"><i></i> MULTI-PROVIDER GATEWAY</span></div>
-          <div class="prompt-tip playground-notice"><b>Entorno de pruebas</b><p>Playground está pensado para experimentar con prompts y comprobar el comportamiento de los modelos. Las respuestas aquí son una vista de prueba; al conectar AI HUB mediante su API a tu propio proyecto o plataforma, podrás controlar la presentación, estructura y formato final de la salida desde tu aplicación.</p></div>
-          <div class="playground-layout"><article class="panel playground-panel"><div class="playground-toolbar"><div class="provider-controls"><label>Provider<select id="providerSelect"><option value="google">Google Gemini</option><option value="groq">Groq</option></select></label><label>Model<select id="modelSelect"><option value="auto">Gemini Flash Lite · automático</option></select></label></div><span class="secure-label"><i></i> VAULT KEY</span><button id="clearChat" class="secondary-btn">Clear conversation</button></div><div id="chatMessages" class="chat-messages"><div class="chat-empty"><div class="chat-empty-mark">AI</div><h2>Start a conversation</h2><p>Elige un proveedor y envía tu primer prompt.</p><div class="prompt-suggestions"><button class="suggestion" data-prompt="Resume en tres puntos qué puede hacer AI HUB.">Resume AI HUB</button><button class="suggestion" data-prompt="Escribe una función JavaScript para validar un correo electrónico.">Código JavaScript</button><button class="suggestion" data-prompt="Explícame brevemente qué es una API gateway.">Explain API gateway</button></div></div></div><form id="chatForm" class="chat-input-area"><textarea id="prompt" placeholder="Escribe tu prompt aquí..." rows="3" maxlength="20000" required></textarea><div class="chat-input-footer"><span><kbd>Enter</kbd> para enviar · <kbd>Shift + Enter</kbd> para nueva línea</span><button id="sendBtn" class="primary-btn" type="submit">Run prompt <span>↗</span></button></div></form></article><aside class="panel prompt-side"><span class="eyebrow">REQUEST INFO</span><h3>Gateway request</h3><div class="info-row"><span>Provider</span><b id="requestProvider">Google Gemini</b></div><div class="info-row"><span>Model</span><b id="requestModel">Automatic</b></div><div class="info-row"><span>Authentication</span><b>Supabase JWT</b></div><div class="info-row"><span>API key</span><b>Supabase Vault</b></div><div class="info-row"><span>Endpoint</span><b class="endpoint-value">/functions/v1/ai-hub</b></div><div class="prompt-tip"><b>Tip</b><p>Usa instrucciones claras y especifica el formato de salida que esperas para obtener mejores resultados.</p></div></aside></div>
+          <div class="page-heading"><div><h1>Playground</h1><p>Prueba prompts; el formato final lo controla tu aplicación.</p></div></div>
+          <span class="hidden" id="requestProvider"></span><span class="hidden" id="requestModel"></span>
+          <article class="panel playground-panel">
+            <div class="playground-toolbar"><div class="provider-controls"><select id="providerSelect" aria-label="Proveedor"><option value="google">Google Gemini</option><option value="groq">Groq</option></select><select id="modelSelect" aria-label="Modelo"><option value="auto">Gemini Flash Lite · automático</option></select></div><button id="clearChat" class="secondary-btn">Clear conversation</button></div>
+            <div id="chatMessages" class="chat-messages"><div class="chat-empty"><h2>Start a conversation</h2><p>Elige un proveedor y envía tu primer prompt.</p><div class="prompt-suggestions"><button class="suggestion" data-prompt="Resume en tres puntos qué puede hacer AI HUB.">Resume AI HUB</button><button class="suggestion" data-prompt="Escribe una función JavaScript para validar un correo electrónico.">Código JavaScript</button><button class="suggestion" data-prompt="Explícame brevemente qué es una API gateway.">Explain API gateway</button></div></div></div>
+            <form id="chatForm" class="chat-input-area"><textarea id="prompt" placeholder="Escribe tu prompt aquí..." rows="3" maxlength="20000" required></textarea><div class="chat-input-footer"><span>Enter envía, Shift + Enter salta de línea</span><button id="sendBtn" class="primary-btn" type="submit">Run prompt</button></div></form>
+          </article>
         </section>
 
         <section class="page hidden" id="providers">
-          <div class="page-heading"><div><span class="eyebrow">MODEL INFRASTRUCTURE</span><h1>AI Providers</h1><p>Proveedores conectados al gateway de AI HUB.</p></div><span class="live-tag"><i></i> 2 PROVIDERS</span></div>
-          <article class="panel provider-detail"><div class="provider-mark">GOOGLE</div><div class="provider-main"><div class="provider-title"><h2>Google Gemini</h2><span class="status-badge">CONFIGURED</span></div><p>Modelos generativos de Google conectados mediante una Edge Function segura.</p><div class="provider-tags"><span>Gemini Flash</span><span>API key in Vault</span><span>Server-side requests</span></div></div><button class="secondary-btn" data-go="playground">Test provider ↗</button></article>
-          <article class="panel provider-detail"><div class="provider-mark">GROQ</div><div class="provider-main"><div class="provider-title"><h2>Groq</h2><span class="status-badge">CONFIGURED</span></div><p>Modelos de lenguaje de alta velocidad mediante API compatible con Chat Completions y una Edge Function segura.</p><div class="provider-tags"><span>GPT-OSS 120B</span><span>API key in Vault</span><span>Server-side requests</span></div></div><button class="secondary-btn" data-go="playground">Test provider ↗</button></article>
-          <div class="provider-grid"><article class="panel"><span class="eyebrow">SECURITY</span><h3>Credential storage</h3><p>La clave del proveedor se recupera desde Supabase Vault en el backend. No se expone en el navegador.</p><span class="health-state">SERVER-SIDE SECRET</span></article><article class="panel"><span class="eyebrow">INTEGRATION</span><h3>Gateway endpoint</h3><p>Los proyectos cliente pueden consumir una única función autenticada para solicitar respuestas de IA.</p><code>/functions/v1/ai-hub</code></article></div>
+          <div class="page-heading"><div><h1>AI Providers</h1><p>Las claves se guardan en Supabase Vault y no llegan al navegador.</p></div></div>
+          <article class="panel provider-detail"><div class="provider-main"><div class="provider-title"><h2>Google Gemini</h2><span class="status-badge">Configured</span></div><p>Selección automática de modelo Gemini con fallback.</p></div><button class="secondary-btn" data-go="playground">Test provider</button></article>
+          <article class="panel provider-detail"><div class="provider-main"><div class="provider-title"><h2>Groq</h2><span class="status-badge">Configured</span></div><p>GPT-OSS 120B de alta velocidad.</p></div><button class="secondary-btn" data-go="playground">Test provider</button></article>
         </section>
 
         <section class="page hidden" id="apiKeys">
-          <div class="page-heading"><div><span class="eyebrow">DEVELOPER ACCESS</span><h1>API Keys</h1><p>Crea credenciales para conectar tus aplicaciones a Gemini y Groq a través de AI HUB.</p></div><span class="live-tag"><i></i> SHARED GATEWAY</span></div>
+          <div class="page-heading"><div><h1>API Keys</h1><p>Conecta tus aplicaciones a Gemini y Groq.</p></div></div>
           <div class="api-key-layout">
-            <article class="panel api-create-panel">
-              <span class="eyebrow">CREATE CREDENTIAL</span><h2>Nueva API Key</h2>
-              <p>La clave se genera una sola vez. Guárdala en un lugar seguro; AI HUB conserva únicamente su hash.</p>
-              <form id="createApiKeyForm"><label for="apiKeyName">Nombre de la clave</label><input id="apiKeyName" maxlength="48" placeholder="Mi aplicación" value="My API Key" required><button id="createApiKeyBtn" class="primary-btn" type="submit">Create API Key <span>↗</span></button></form>
-              <div id="newApiKeyBox" class="new-api-key hidden"><b>Tu nueva API Key</b><p>Cópiala ahora. No volverá a mostrarse.</p><code id="newApiKeyValue"></code><button id="copyNewApiKey" class="secondary-btn" type="button">Copy key</button></div>
-            </article>
-            <article class="panel api-limits-panel"><span class="eyebrow">FREE TIER POLICY</span><h2>Límites de uso</h2><div class="api-limit-row"><span>Claves activas por cuenta</span><b>5</b></div><div class="api-limit-row"><span>Solicitudes por clave / día</span><b>100</b></div><div class="api-limit-row"><span>Proveedores</span><b>Gemini + Groq</b></div><div class="api-limit-row"><span>Almacenamiento</span><b>Hash seguro</b></div><p class="api-disclaimer">El uso no tiene precio dentro de AI HUB, pero depende de las cuotas, disponibilidad y condiciones de los proveedores conectados. No es uso ilimitado ni una garantía de gratuidad permanente.</p></article>
+            <article class="panel api-create-panel"><h2>Nueva API Key</h2><p>Se muestra una sola vez; AI HUB guarda únicamente su hash.</p><form id="createApiKeyForm"><label for="apiKeyName">Nombre de la clave</label><input id="apiKeyName" maxlength="48" placeholder="Mi aplicación" value="My API Key" required><button id="createApiKeyBtn" class="primary-btn" type="submit">Create API Key</button></form><div id="newApiKeyBox" class="new-api-key hidden"><b>Cópiala ahora</b><code id="newApiKeyValue"></code><button id="copyNewApiKey" class="secondary-btn" type="button">Copy key</button></div></article>
+            <article class="panel api-limits-panel"><h2>Límites de uso</h2><div class="api-limit-row"><span>Claves activas por cuenta</span><b>5</b></div><div class="api-limit-row"><span>Solicitudes por clave al día</span><b>100</b></div><p class="api-disclaimer">El uso depende de las cuotas, disponibilidad y condiciones de los proveedores. No es ilimitado ni garantiza gratuidad permanente.</p></article>
           </div>
-          <article class="panel api-list-panel"><div class="panel-heading"><div><h2>Tus API Keys</h2><p>Administra y revoca el acceso de tus aplicaciones.</p></div><button id="refreshApiKeys" class="secondary-btn" type="button">Refresh</button></div><div id="apiKeysList" class="api-keys-list"><p class="empty-table">Cargando claves...</p></div></article>
-          <article class="panel api-docs-panel"><span class="eyebrow">QUICK START</span><h2>Conecta cualquier proyecto</h2><p>Envía solicitudes al endpoint de AI HUB con tu clave en el encabezado <code>x-ai-hub-key</code>. Mantén la clave en el backend de tu aplicación; no la publiques en código del navegador.</p>
-            <h3>JavaScript (servidor)</h3><pre><code>const response = await fetch("https://qeanytjjqqzsmlhabonk.supabase.co/functions/v1/ai-hub", {
+          <article class="panel api-list-panel"><div class="panel-heading"><h2>Tus API Keys</h2><button id="refreshApiKeys" class="secondary-btn" type="button">Refresh</button></div><div id="apiKeysList" class="api-keys-list"></div></article>
+          <article class="panel api-docs-panel"><h2>Quick start (servidor)</h2><p>Nunca publiques tu clave en código del navegador.</p><pre><code>const response = await fetch("https://qeanytjjqqzsmlhabonk.supabase.co/functions/v1/ai-hub", {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -145,22 +113,19 @@
     message: "Hola, ¿qué puedes hacer?"
   })
 });
-const result = await response.json();</code></pre>
-            <p>Para Gemini usa <code>provider: "google"</code> y <code>model: "auto"</code>. El gateway selecciona uno de los modelos Gemini configurados y aplica su fallback automático.</p>
-          </article>
+const result = await response.json();</code></pre><p>Para Gemini usa <code>provider: "google"</code> y <code>model: "auto"</code>.</p></article>
         </section>
 
         <section class="page hidden" id="logs">
-          <div class="page-heading"><div><span class="eyebrow">OBSERVABILITY</span><h1>Request logs</h1><p>Inspecciona las solicitudes realizadas desde esta sesión.</p></div><button id="exportLogs" class="secondary-btn">↓ Export CSV</button></div>
-          <article class="panel logs-panel"><div class="logs-toolbar"><div class="search-box"><span>⌕</span><input id="logSearch" type="search" placeholder="Buscar modelo o estado..."></div><select id="logFilter" aria-label="Filtrar solicitudes"><option value="all">Todos los estados</option><option value="SUCCESS">Solo exitosas</option><option value="ERROR">Solo errores</option></select><span id="logCount" class="log-count">0 requests</span></div><div class="table-wrap"><table><thead><tr><th>TIME</th><th>PROVIDER</th><th>MODEL</th><th>DURATION</th><th>STATUS</th></tr></thead><tbody id="logsBody"><tr><td colspan="5" class="empty-table">Todavía no hay solicitudes registradas.</td></tr></tbody></table></div><p class="table-footnote">Los registros se mantienen en memoria durante esta sesión y no representan métricas históricas de Supabase.</p></article>
+          <div class="page-heading"><div><h1>Request logs</h1><p>Solicitudes de esta sesión; no son un historial de Supabase.</p></div><button id="exportLogs" class="secondary-btn">Export CSV</button></div>
+          <article class="panel logs-panel"><div class="logs-toolbar"><div class="search-box"><input id="logSearch" type="search" placeholder="Buscar modelo o estado..."></div><select id="logFilter" aria-label="Filtrar solicitudes"><option value="all">Todos los estados</option><option value="SUCCESS">Solo exitosas</option><option value="ERROR">Solo errores</option></select><span id="logCount" class="log-count">0 requests</span></div><div class="table-wrap"><table><thead><tr><th>Time</th><th>Provider</th><th>Model</th><th>Duration</th><th>Status</th></tr></thead><tbody id="logsBody"></tbody></table></div></article>
         </section>
 
         <section class="page hidden" id="settings">
-          <div class="page-heading"><div><span class="eyebrow">WORKSPACE CONFIGURATION</span><h1>Settings</h1><p>Administra la conexión pública del proyecto Supabase.</p></div></div>
-          <article class="panel settings-panel"><div class="settings-section-heading"><div><h2>Supabase connection</h2><p>Estas credenciales públicas se utilizan para autenticar el frontend.</p></div><span class="health-indicator"><i></i> CLIENT CONFIG</span></div><label for="projectUrl">Project URL</label><input id="projectUrl" type="url" autocomplete="url"><label for="anonKey">Publishable key</label><input id="anonKey" type="password" autocomplete="off" placeholder="sb_publishable_..."><div class="settings-actions"><button id="saveConfig" class="primary-btn">Save changes</button><button id="recheckConnection" class="secondary-btn">Check session</button></div><p id="settingsMessage" class="settings-message" role="status"></p><div class="security-note"><b>Security note</b><p>No guardes aquí una service_role key, secret key ni API keys de proveedores. Las claves privadas deben permanecer en Supabase Vault y ser utilizadas exclusivamente desde el backend.</p></div></article>
+          <div class="page-heading"><div><h1>Settings</h1><p>Conexión pública del proyecto Supabase.</p></div></div>
+          <article class="panel settings-panel"><label for="projectUrl">Project URL</label><input id="projectUrl" type="url" autocomplete="url"><label for="anonKey">Publishable key</label><input id="anonKey" type="password" autocomplete="off" placeholder="sb_publishable_..."><div class="settings-actions"><button id="saveConfig" class="primary-btn">Save changes</button><button id="recheckConnection" class="secondary-btn">Check session</button></div><p id="settingsMessage" class="settings-message" role="status"></p><div class="security-note"><b>Nota de seguridad</b><p>No guardes aquí una service_role key, secret key ni claves de proveedores. Las privadas van en Supabase Vault.</p></div></article>
         </section>
       </div>
-      <footer class="footer"><span>AI HUB <i>•</i> Developer Console</span><span>Secure AI gateway</span></footer>
     </main>
   </div>
   <script type="module" src="./app.js"></script>
