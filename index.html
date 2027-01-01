@@ -9,6 +9,85 @@
 </head>
 <body>
   <section id="authPanel" class="auth-screen hidden" aria-label="Acceso a AI HUB">
+    <div id="publicLanding" class="public-landing">
+      <header class="landing-nav">
+        <a class="landing-brand" href="#home" aria-label="AI HUB inicio"><span class="brand-mark">AI</span><span>HUB</span></a>
+        <nav class="landing-links" aria-label="Navegación pública">
+          <a href="#platform">Plataforma</a><a href="#integrate">Integración</a><a href="#faq">FAQ</a>
+        </nav>
+        <div class="landing-actions">
+          <button type="button" class="landing-login" data-auth-tab="login">Iniciar sesión</button>
+          <button type="button" class="landing-cta" data-auth-tab="signup">Crear cuenta <span aria-hidden="true">↗</span></button>
+        </div>
+      </header>
+      <main id="home">
+        <section class="landing-hero">
+          <div class="hero-copy">
+            <p class="eyebrow"><span class="eyebrow-dot"></span> UN GATEWAY · MÚLTIPLES MODELOS</p>
+            <h1>La IA que necesitas.<br><span>Una sola conexión.</span></h1>
+            <p class="hero-description">Conecta tus aplicaciones con modelos de inteligencia artificial desde un gateway unificado. Administra tus claves y prueba Gemini y Groq en un solo espacio.</p>
+            <div class="hero-actions">
+              <button type="button" class="landing-cta landing-cta-large" data-auth-tab="signup">Comenzar gratis <span aria-hidden="true">↗</span></button>
+              <a class="landing-secondary" href="#integrate">Explorar integración <span aria-hidden="true">↓</span></a>
+            </div>
+            <div class="hero-footnote"><span class="secure-dot"></span> Autenticación individual · Claves protegidas en el backend</div>
+          </div>
+          <div class="hero-code-card" aria-label="Ejemplo de solicitud a AI HUB">
+            <div class="code-window-top"><div class="window-dots"><i></i><i></i><i></i></div><span>request.js</span><span class="code-status">EXAMPLE</span></div>
+            <div class="code-tabs" role="tablist" aria-label="Lenguaje de ejemplo">
+              <button class="code-tab active" type="button" role="tab" aria-selected="true" data-code-tab="javascript">JavaScript</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-tab="python">Python</button>
+              <button class="code-tab" type="button" role="tab" aria-selected="false" data-code-tab="curl">cURL</button>
+            </div>
+            <pre class="landing-code"><code id="landingCode">const response = await fetch(
+  AI_HUB_ENDPOINT,
+  {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "x-ai-hub-key": process.env.AI_HUB_API_KEY
+    },
+    body: JSON.stringify({
+      provider: "google",
+      model: "auto",
+      message: "Hola, AI HUB"
+    })
+  }
+);</code></pre>
+            <div class="code-window-bottom"><span><i class="secure-dot"></i> API key en servidor</span><button type="button" class="copy-code-btn" data-copy-target="landingCode">Copiar código</button></div>
+          </div>
+          <div class="hero-grid-glow" aria-hidden="true"></div>
+        </section>
+        <section id="platform" class="landing-section platform-section">
+          <div class="section-intro"><p class="eyebrow">UNA BASE PARA CONSTRUIR</p><h2>Todo lo esencial.<br><span>En un solo workspace.</span></h2><p>Herramientas para conectar, probar y administrar el acceso a los proveedores disponibles.</p></div>
+          <div class="bento-grid">
+            <article class="bento-card bento-large" data-glow-card><span class="bento-index">01 / GATEWAY</span><div class="bento-icon">⌘</div><h3>Una API para tus modelos</h3><p>Envía solicitudes a través de una Edge Function y selecciona Gemini o Groq desde una interfaz unificada.</p><div class="bento-code-line"><span>provider</span><b>google · groq</b></div></article>
+            <article class="bento-card" data-glow-card><span class="bento-index">02 / CREDENTIALS</span><div class="bento-icon">⌁</div><h3>Tus propias API Keys</h3><p>Crea, consulta y revoca claves asociadas a tu cuenta.</p></article>
+            <article class="bento-card" data-glow-card><span class="bento-index">03 / PLAYGROUND</span><div class="bento-icon">◫</div><h3>Prueba tus prompts</h3><p>Experimenta con los proveedores configurados antes de integrar tu aplicación.</p></article>
+            <article class="bento-card" data-glow-card><span class="bento-index">04 / OBSERVABILITY</span><div class="bento-icon">⌗</div><h3>Revisa la actividad</h3><p>Consulta las solicitudes de la sesión, sus estados y tiempos de respuesta.</p></article>
+            <article class="bento-card" data-glow-card><span class="bento-index">05 / SECURITY</span><div class="bento-icon">◇</div><h3>Separación de credenciales</h3><p>Las claves privadas de proveedores permanecen en el entorno backend, no en el navegador.</p></article>
+          </div>
+        </section>
+        <section id="integrate" class="landing-section integration-section">
+          <div class="section-intro"><p class="eyebrow">EMPIEZA EN MINUTOS</p><h2>De la cuenta a la<br><span>primera solicitud.</span></h2></div>
+          <div class="integration-steps">
+            <article><span>01</span><div><h3>Crea tu cuenta</h3><p>Regístrate y accede a tu workspace privado.</p></div></article>
+            <article><span>02</span><div><h3>Genera una API Key</h3><p>Asigna un nombre y guarda la clave en tu entorno de servidor.</p></div></article>
+            <article><span>03</span><div><h3>Envía una solicitud</h3><p>Usa el endpoint de AI HUB y selecciona uno de los proveedores configurados.</p></div></article>
+          </div>
+        </section>
+        <section id="faq" class="landing-section faq-section">
+          <div class="section-intro"><p class="eyebrow">PREGUNTAS FRECUENTES</p><h2>Antes de empezar.</h2></div>
+          <div class="faq-list">
+            <details><summary>¿Qué proveedores están disponibles?</summary><p>Actualmente el gateway ofrece integración con Google Gemini y Groq.</p></details>
+            <details><summary>¿Dónde debo guardar mi API Key?</summary><p>En el entorno seguro de tu servidor. No la incluyas en código frontend ni en repositorios públicos.</p></details>
+            <details><summary>¿AI HUB garantiza uso gratuito o ilimitado?</summary><p>No. El uso está sujeto a las cuotas, disponibilidad y condiciones de cada proveedor.</p></details>
+            <details><summary>¿Mis claves pertenecen a mi cuenta?</summary><p>Las API Keys que creas en AI HUB se asocian a tu usuario autenticado.</p></details>
+          </div>
+        </section>
+      </main>
+      <footer class="landing-footer"><a class="landing-brand" href="#home"><span class="brand-mark">AI</span><span>HUB</span></a><p>Un gateway claro para construir con IA.</p><span>© AI HUB</span></footer>
+    </div>
     <div class="auth-layout">
       <aside class="auth-aside">
         <div class="wordmark"><span class="wordmark-mark">AI</span>HUB</div>
