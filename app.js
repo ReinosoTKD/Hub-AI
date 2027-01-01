@@ -1,7 +1,7 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
 const DEFAULT_SUPABASE_URL="https://qeanytjjqqzsmlhabonk.supabase.co";
-const DEFAULT_SUPABASE_KEY="sb_publishable_j1eLaQLD9L4tuncbbAyOA_UX4HLXnO";
+const DEFAULT_SUPABASE_KEY="sb_publishable__j1eLaQLD9L4tuncbbAyOA_UX4HLXnO";
 const CONFIG_KEY="ai_hub_public_config";
 const EMAIL_KEY="ai_hub_remembered_email";
 let supabase=null,currentSession=null,requestHistory=[],activeChart="requests";
